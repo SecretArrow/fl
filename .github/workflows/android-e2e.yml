@@ -9,10 +9,9 @@ env:
 
 jobs:
   instrumented:
-    # macOS runner: native emulator acceleration (HVF). The current Linux
-    # images ship without /dev/kvm, where the emulator refuses -accel off.
-    # Public repo => macOS minutes are free. arm64 system image matches the
-    # arm64 runner, so the Rust core is built for arm64-v8a.
+    # macOS arm64 runner: native emulator acceleration (HVF). API 34 arm64
+    # images hit HVF HV_UNSUPPORTED on the current runner images; API 35
+    # arm64 boots cleanly. Rust core is built for arm64-v8a to match.
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +36,7 @@ jobs:
           if [ ! -x "$SM" ]; then SM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager | sort | tail -1); fi
           yes | "$SM" --licenses > /dev/null
           "$SM" --install "ndk;${NDK_VERSION}" > /dev/null
-          echo "ANDROID_NDK_HOME=$SDK/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK/ndk/${NDK_VERSION}" >> $GITHUB_ENV
 
       - name: Build Rust core (arm64-v8a for emulator)
         run: |
@@ -45,15 +44,16 @@ jobs:
           cd core
           cargo ndk -t arm64-v8a -o ../android/app/src/main/jniLibs build --release
 
-      - name: Instrumented tests (API 34 emulator)
+      - name: Instrumented tests (API 35 emulator)
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 35
           arch: arm64-v8a
           target: default
           force-avd-creation: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           disable-animations: true
           script: |
+            adb wait-for-device
             cd android
             ./gradlew :app:connectedDebugAndroidTest --stacktrace
