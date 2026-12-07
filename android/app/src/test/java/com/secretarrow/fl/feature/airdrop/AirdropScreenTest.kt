@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import com.secretarrow.fl.core.crypto.CryptoVault
 import com.secretarrow.fl.core.data.model.TaskState
 import com.secretarrow.fl.core.data.repo.AiRepository
+import com.secretarrow.fl.core.data.repo.AirdropRepository
 import com.secretarrow.fl.core.data.repo.SettingsRepository
 import com.secretarrow.fl.core.data.repo.StatsRepository
 import com.secretarrow.fl.core.data.repo.WalletRepository
@@ -66,9 +67,13 @@ class AirdropScreenTest {
     @JvmField
     val walletRepo: WalletRepository = FakeWalletRepository()
 
+    // The @BindValue must expose the INTERFACE type (the real BindsModule is
+    // uninstalled); the concrete fake stays reachable through this field.
+    private val fakeAirdrop = FakeAirdropRepository()
+
     @BindValue
     @JvmField
-    val airdropRepo: FakeAirdropRepository = FakeAirdropRepository()
+    val airdropRepo: AirdropRepository = fakeAirdrop
 
     @BindValue
     @JvmField
@@ -91,12 +96,12 @@ class AirdropScreenTest {
     @Before
     fun setUp() {
         hiltRule.inject()
-        airdropRepo.tasksFlow.value =
+        fakeAirdrop.tasksFlow.value =
             listOf(
                 testTask(id = "buat-dompet", title = "Buat dompet khusus untuk FLOP testnet"),
                 testTask(id = "klaim-faucet", title = "Klaim FLOP testnet pertama Anda dari faucet"),
             )
-        airdropRepo.progressFlow.value = mapOf("buat-dompet" to TaskState(taskId = "buat-dompet", done = true))
+        fakeAirdrop.progressFlow.value = mapOf("buat-dompet" to TaskState(taskId = "buat-dompet", done = true))
     }
 
     private fun waitForText(text: String) {
@@ -148,8 +153,8 @@ class AirdropScreenTest {
         waitForText("Klaim FLOP testnet pertama Anda dari faucet")
         composeRule.onNodeWithText("Klaim FLOP testnet pertama Anda dari faucet").performClick()
 
-        composeRule.waitUntil(5_000) { airdropRepo.setDoneCalls.isNotEmpty() }
-        assertEquals(listOf("klaim-faucet" to true), airdropRepo.setDoneCalls)
+        composeRule.waitUntil(5_000) { fakeAirdrop.setDoneCalls.isNotEmpty() }
+        assertEquals(listOf("klaim-faucet" to true), fakeAirdrop.setDoneCalls)
     }
 
     @Test
