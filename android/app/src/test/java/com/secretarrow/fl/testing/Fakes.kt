@@ -401,7 +401,7 @@ class FakeAiRepository : AiRepository {
         sendError?.let { throw it }
         val session =
             sessionsFlow.value.firstOrNull { it.id == sessionId }
-                ?: throw IllegalStateException("Chat session not found")
+                ?: error("Chat session not found")
         val updated =
             session.copy(
                 messages =

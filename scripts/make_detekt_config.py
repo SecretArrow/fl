@@ -47,7 +47,9 @@ def main():
                 "thresholdInObjects", "thresholdInEnums"):
         too_many[key] = 17
     rule("ReturnCount")["max"] = 4
-    rule("MatchingDeclarationName")["mustBeFirst"] = False
+    # Design-system files intentionally bundle several components/colors, so
+    # the file name rarely matches a single declaration.
+    rule("MatchingDeclarationName")["active"] = False
     long_params = rule("LongParameterList")
     long_params["functionThreshold"] = 8
     long_params["constructorThreshold"] = 8
