@@ -46,7 +46,7 @@ def main():
     for key in ("thresholdInFiles", "thresholdInClasses", "thresholdInInterfaces",
                 "thresholdInObjects", "thresholdInEnums"):
         too_many[key] = 17
-    rule("ReturnCount")["maxReturns"] = 4
+    rule("ReturnCount")["max"] = 4
     rule("MatchingDeclarationName")["mustBeFirst"] = False
     long_params = rule("LongParameterList")
     long_params["functionThreshold"] = 8

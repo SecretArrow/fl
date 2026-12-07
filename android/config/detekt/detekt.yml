@@ -770,8 +770,7 @@ style:
     excludeReturnFromLambda: true
     excludedFunctions:
     - equals
-    max: 2
-    maxReturns: 4
+    max: 4
   SafeCast:
     active: true
   SerialVersionUIDInSerializableClass:
