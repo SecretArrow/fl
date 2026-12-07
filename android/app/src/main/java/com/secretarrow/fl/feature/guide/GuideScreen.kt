@@ -53,7 +53,7 @@ fun GuideScreen(nav: Nav) {
                 onRetry = viewModel::retry,
             )
         else -> {
-            val guide = state.guide
+            val guide = checkNotNull(state.guide)
             var expandedId by remember(guide.updatedAt) {
                 mutableStateOf(guide.sections.firstOrNull()?.id)
             }

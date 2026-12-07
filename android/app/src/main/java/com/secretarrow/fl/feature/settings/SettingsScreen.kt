@@ -124,10 +124,13 @@ fun SettingsScreen(nav: Nav) {
             subtitle = "OpenAI-compatible endpoints; the active one powers FL Assistant",
             trailing = {
                 if (!formVisible) {
-                    FlTextButton("Add provider") {
-                        editingConfig = null
-                        formVisible = true
-                    }
+                    FlTextButton(
+                        "Add provider",
+                        onClick = {
+                            editingConfig = null
+                            formVisible = true
+                        },
+                    )
                 }
             },
         )

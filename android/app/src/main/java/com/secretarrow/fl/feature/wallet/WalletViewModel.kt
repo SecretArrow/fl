@@ -86,7 +86,7 @@ class WalletViewModel
         @OptIn(ExperimentalCoroutinesApi::class)
         val uiState: StateFlow<WalletUiState> =
             retryTick
-                .flatMapLatest {
+                .flatMapLatest<Int, WalletUiState> {
                     combine(
                         walletRepo.accounts,
                         walletRepo.activeAccount,

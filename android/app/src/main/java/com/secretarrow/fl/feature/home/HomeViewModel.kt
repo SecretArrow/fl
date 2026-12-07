@@ -76,7 +76,7 @@ class HomeViewModel
         @OptIn(ExperimentalCoroutinesApi::class)
         val uiState: StateFlow<HomeUiState> =
             retryTick
-                .flatMapLatest {
+                .flatMapLatest<Int, HomeUiState> {
                     combine(
                         walletRepo.activeAccount,
                         airdropRepo.taskWithProgress(),

@@ -68,7 +68,7 @@ class AirdropViewModel
         @OptIn(ExperimentalCoroutinesApi::class)
         val uiState: StateFlow<AirdropUiState> =
             retryTick
-                .flatMapLatest {
+                .flatMapLatest<Int, AirdropUiState> {
                     combine(
                         airdropRepo.tasks,
                         airdropRepo.progress,

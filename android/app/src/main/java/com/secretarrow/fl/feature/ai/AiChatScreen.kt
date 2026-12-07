@@ -29,7 +29,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.AddChat
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.DropdownMenu
@@ -156,7 +156,7 @@ fun AiChatScreen(nav: Nav) {
                 }
             }
             IconButton(onClick = viewModel::newSession) {
-                Icon(Icons.Default.AddChat, contentDescription = "New chat")
+                Icon(Icons.Default.Add, contentDescription = "New chat")
             }
         }
         if (state.availableModels.isNotEmpty()) {
