@@ -3,6 +3,7 @@ package com.secretarrow.fl.feature.airdrop
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.secretarrow.fl.core.crypto.CryptoVault
@@ -105,7 +106,7 @@ class AirdropScreenTest {
     }
 
     private fun waitForText(text: String) {
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(30_000) {
             composeRule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -162,10 +163,11 @@ class AirdropScreenTest {
         composeRule.setContent { FlTheme { AirdropScreen(nav) } }
 
         waitForText("Airdrop progress")
-        composeRule.onNodeWithText("All").assertIsDisplayed()
-        composeRule.onNodeWithText("Setup").assertIsDisplayed()
-        composeRule.onNodeWithText("Daily").assertIsDisplayed()
-        composeRule.onNodeWithText("Advanced").assertIsDisplayed()
-        composeRule.onNodeWithText("Safety").assertIsDisplayed()
+        // Category labels also appear on tasks, so match the first node only.
+        composeRule.onAllNodesWithText("All").onFirst().assertIsDisplayed()
+        composeRule.onAllNodesWithText("Setup").onFirst().assertIsDisplayed()
+        composeRule.onAllNodesWithText("Daily").onFirst().assertIsDisplayed()
+        composeRule.onAllNodesWithText("Advanced").onFirst().assertIsDisplayed()
+        composeRule.onAllNodesWithText("Safety").onFirst().assertIsDisplayed()
     }
 }

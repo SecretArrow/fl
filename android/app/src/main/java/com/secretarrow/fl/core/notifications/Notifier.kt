@@ -1,13 +1,16 @@
 package com.secretarrow.fl.core.notifications
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.core.app.NotificationManagerCompat
 import com.secretarrow.fl.MainActivity
 import com.secretarrow.fl.R
@@ -117,6 +120,15 @@ class SystemNotifier
             text: String,
             route: String,
         ) {
+            // Explicit POST_NOTIFICATIONS gate (Android 13+); areNotificationsEnabled()
+            // covers older versions and revoked-channel states.
+            if (
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                return
+            }
             if (!areNotificationsEnabled()) return
             val notification =
                 NotificationCompat

@@ -19,6 +19,6 @@ fun newTestDataStore(tag: String): DataStore<Preferences> {
     val context = ApplicationProvider.getApplicationContext<Context>()
     return PreferenceDataStoreFactory.create(
         scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
-        produceFile = { File.createTempFile(tag, ".preferences_pb", context.cacheDir) },
+        produceFile = { File.createTempFile("fl-$tag", ".preferences_pb", context.cacheDir) },
     )
 }

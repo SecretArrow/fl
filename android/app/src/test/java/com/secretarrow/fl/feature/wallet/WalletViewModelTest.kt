@@ -76,12 +76,16 @@ class WalletViewModelTest {
             val vm = WalletViewModel(walletRepo, bridge)
 
             advanceUntilIdle()
+            // The screen-load refresh() has already refreshed acc-1 once; the
+            // claim must add exactly one more refresh of the same account.
+            val refreshesBeforeClaim = walletRepo.refreshBalanceCalls.size
             vm.faucetClaim()
             advanceUntilIdle()
 
             assertEquals(ClaimUi.Granted("10"), settledContent(vm).claim)
             assertEquals(listOf(account.address), bridge.faucetClaimCalls)
-            assertEquals(listOf("acc-1"), walletRepo.refreshBalanceCalls)
+            assertEquals(refreshesBeforeClaim + 1, walletRepo.refreshBalanceCalls.size)
+            assertEquals("acc-1", walletRepo.refreshBalanceCalls.last())
         }
 
     @Test

@@ -146,7 +146,10 @@ class FormattersTest {
 
     @Test
     fun `daysUntil is never negative even just past the target`() {
-        assertEquals(0L, Formatters.daysUntil(Formatters.snapshotTargetEpochMs - 1))
+        // The clamp keeps the countdown at zero once the snapshot date has
+        // passed; any instant before "now" must floor to 0, never negative.
+        assertEquals(0L, Formatters.daysUntil(0L))
+        assertEquals(0L, Formatters.daysUntil(Formatters.epochOfNow() - 1))
     }
 
     // ------------------------------------------------------------------

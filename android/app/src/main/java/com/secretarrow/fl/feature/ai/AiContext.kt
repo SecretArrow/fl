@@ -6,6 +6,7 @@ import com.secretarrow.fl.core.data.model.FaucetStatus
 import com.secretarrow.fl.core.data.model.GuideContent
 import com.secretarrow.fl.core.data.model.TaskState
 import com.secretarrow.fl.core.data.model.WalletAccount
+import com.secretarrow.fl.core.util.Formatters
 import kotlinx.serialization.json.Json
 
 /**
@@ -66,9 +67,11 @@ object AiContext {
             appendLine()
             if (faucet != null) {
                 appendLine(
-                    "Faucet: ${faucet.status}; grant ${faucet.grantFlop} FLOP, refill ${faucet.refillFlop} FLOP, " +
-                        "daily cap ${faucet.dailyCapUsedFlop}/${faucet.dailyCapLimitFlop} FLOP used, " +
-                        "minimum refill spend ${faucet.minimumRefillSpendFlop} FLOP, cooldown ${faucet.cooldownSeconds} seconds.",
+                    "Faucet: ${faucet.status}; grant ${Formatters.formatFlop(faucet.grantFlop)} FLOP, " +
+                        "refill ${Formatters.formatFlop(faucet.refillFlop)} FLOP, " +
+                        "daily cap ${Formatters.formatFlop(faucet.dailyCapUsedFlop)}/${Formatters.formatFlop(faucet.dailyCapLimitFlop)} FLOP used, " +
+                        "minimum refill spend ${Formatters.formatFlop(faucet.minimumRefillSpendFlop)} FLOP, " +
+                        "cooldown ${faucet.cooldownSeconds} seconds.",
                 )
             } else {
                 appendLine("Faucet: status unavailable (the device may be offline).")

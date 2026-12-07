@@ -139,9 +139,11 @@ class AccountDetailViewModelTest {
 
             advanceUntilIdle()
             vm.requestDelete()
+            advanceUntilIdle()
             assertTrue(content(vm).confirmDelete)
 
             vm.cancelDelete()
+            advanceUntilIdle()
             assertFalse(content(vm).confirmDelete)
 
             vm.delete()

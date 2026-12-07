@@ -438,10 +438,14 @@ class FakeNotifier : Notifier {
         enabled: Boolean,
         hour: Int,
     ) {
+        // Mirror SystemNotifier: a disabled reminder never posts, so callers
+        // observe "stays silent" exactly like against the real implementation.
+        if (!enabled) return
         dailyReminders += enabled to hour
     }
 
     override fun postFaucetReady(enabled: Boolean) {
+        if (!enabled) return
         faucetReadyCalls += enabled
     }
 
@@ -449,6 +453,7 @@ class FakeNotifier : Notifier {
         enabled: Boolean,
         daysLeft: Long,
     ) {
+        if (!enabled) return
         snapshotAlerts += enabled to daysLeft
     }
 
