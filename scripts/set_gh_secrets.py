@@ -60,7 +60,8 @@ def main():
         print("missing in env file:", ", ".join(missing))
         return 1
 
-    status, pk = call("GET", "/repos/%s/actions/secrets/public-key" % repo, token)
+    repo_base = ("/repositories/" + os.environ["FL_REPO_ID"]) if os.environ.get("FL_REPO_ID") else ("/repos/" + repo)
+    status, pk = call("GET", repo_base + "/actions/secrets/public-key", token)
     if status != 200:
         print("public-key failed:", status, pk)
         return 1
@@ -75,7 +76,7 @@ def main():
             "encrypted_value": base64.b64encode(sealed).decode(),
             "key_id": pk["key_id"],
         }
-        status, resp = call("PUT", "/repos/%s/actions/secrets/%s" % (repo, name), token, body)
+        status, resp = call("PUT", repo_base + "/actions/secrets/%s" % name, token, body)
         print("%s: HTTP %s" % (name, status))
         ok = ok and status in (201, 204)
     return 0 if ok else 1
