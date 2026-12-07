@@ -185,8 +185,9 @@ mod tests {
     /// Deterministically changes the last character (part of the checksum).
     fn tamper_last(address: &str) -> String {
         let mut chars: Vec<char> = address.chars().collect();
-        let last = chars[chars.len() - 1];
-        chars[chars.len() - 1] = if last == 'x' { 'y' } else { 'x' };
+        let last_idx = chars.len() - 1;
+        let last = chars[last_idx];
+        chars[last_idx] = if last == 'x' { 'y' } else { 'x' };
         chars.into_iter().collect()
     }
 }

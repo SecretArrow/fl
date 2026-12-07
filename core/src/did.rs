@@ -299,9 +299,7 @@ mod tests {
         let url = technocore_signed_url(T1_SECRET, "flop-agents", "alice", "gm FLOP holders")
             .expect("url");
         assert!(url.starts_with("https://technocore.chat/r/flop-agents/say-signed/"));
-        let rest = url
-            .trim_start_matches("https://technocore.chat/r/flop-agents/say-signed/")
-            .expect("prefix");
+        let rest = url.trim_start_matches("https://technocore.chat/r/flop-agents/say-signed/");
         let parts: Vec<&str> = rest.split('/').collect();
         assert_eq!(parts.len(), 4, "did/sig/nonce/text: {parts:?}");
         assert_eq!(parts[0], T1_DID, "did is readable in the path");
