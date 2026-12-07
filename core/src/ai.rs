@@ -255,9 +255,10 @@ mod tests {
         // kotlinx Json has encodeDefaults=false: temperature/maxTokens may be
         // absent from the wire; the Rust defaults must match Kotlin's
         // (0.4 / 2048).
-        let config: AiProviderConfig =
-            serde_json::from_str(r#"{"id":"p2","type":"Custom","baseUrl":"https://x/v1","apiKey":"k","model":"m"}"#)
-                .expect("config");
+        let config: AiProviderConfig = serde_json::from_str(
+            r#"{"id":"p2","type":"Custom","baseUrl":"https://x/v1","apiKey":"k","model":"m"}"#,
+        )
+        .expect("config");
         assert_eq!(config.temperature, 0.4);
         assert_eq!(config.max_tokens, 2048);
     }
@@ -273,8 +274,7 @@ mod tests {
         assert_eq!(messages[1].role, "assistant");
         assert_eq!(messages[2].role, "system");
         // Outbound request body must use the lowercase wire format.
-        let config: AiProviderConfig =
-            serde_json::from_str(KOTLIN_CONFIG_JSON).expect("config");
+        let config: AiProviderConfig = serde_json::from_str(KOTLIN_CONFIG_JSON).expect("config");
         let body = build_chat_body(&config, &messages);
         assert_eq!(body["messages"][0]["role"], "user");
         assert_eq!(body["messages"][1]["role"], "assistant");

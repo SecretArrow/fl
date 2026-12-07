@@ -322,10 +322,7 @@ mod tests {
         assert_eq!(l.fee_multiplier, Some(781.666));
         let terms = l.terms.unwrap_or_default();
         assert_eq!(terms.min_escrow_flop.as_deref(), Some("1.5"));
-        assert_eq!(
-            terms.recommended_daily_grant_flop.as_deref(),
-            Some("2.5")
-        );
+        assert_eq!(terms.recommended_daily_grant_flop.as_deref(), Some("2.5"));
     }
 
     #[test]
@@ -338,7 +335,10 @@ mod tests {
         assert_eq!(stats.ready_miners, 2);
         assert_eq!(stats.min_escrow_flop, "1.5");
         assert_eq!(stats.recommended_daily_grant_flop, "2.5");
-        assert_eq!(stats.updated_at.as_deref(), Some("2026-12-07T04:20:31.000Z"));
+        assert_eq!(
+            stats.updated_at.as_deref(),
+            Some("2026-12-07T04:20:31.000Z")
+        );
         assert_eq!(stats.gpus_h100e, Some(25.7937));
         assert_eq!(stats.gpu_providers, Some(3));
         // Without the GPU snapshot the fields are null, not errors.

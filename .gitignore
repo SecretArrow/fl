@@ -31,3 +31,6 @@ secrets.*
 
 # Local deliverables (not part of the repo)
 download/
+
+# Local toolchains (rustfmt/ktlint helpers, never committed)
+.tools/

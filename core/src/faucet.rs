@@ -80,8 +80,7 @@ pub fn faucet_claim(address: &str) -> Result<FaucetClaim, String> {
 /// block under `faucet.agent` (`agent` at the top level is accepted as a
 /// fallback), and FLOP amounts appear either as strings or as numbers.
 pub(crate) fn parse_limits(text: &str) -> Result<FaucetStatus, String> {
-    let v: Value =
-        serde_json::from_str(text).map_err(|e| format!("invalid /limits JSON: {e}"))?;
+    let v: Value = serde_json::from_str(text).map_err(|e| format!("invalid /limits JSON: {e}"))?;
     let empty = || Value::Object(serde_json::Map::new());
     let faucet = v.get("faucet").cloned().unwrap_or_else(empty);
     let agent = faucet
@@ -94,10 +93,7 @@ pub(crate) fn parse_limits(text: &str) -> Result<FaucetStatus, String> {
         .or_else(|| v.get("dailyCap"))
         .cloned()
         .unwrap_or_else(empty);
-    let chat = agent
-        .get("chatStarter")
-        .cloned()
-        .unwrap_or_else(empty);
+    let chat = agent.get("chatStarter").cloned().unwrap_or_else(empty);
     Ok(FaucetStatus {
         status: faucet
             .get("status")
@@ -112,10 +108,19 @@ pub(crate) fn parse_limits(text: &str) -> Result<FaucetStatus, String> {
         refill_flop: num(&agent, "refillFlop"),
         rolling24h_cap_flop: num(&agent, "rolling24HourCapFlop"),
         minimum_refill_spend_flop: num(&agent, "minimumRefillSpendFlop"),
-        chat_starter_available: chat.get("available").and_then(Value::as_bool).unwrap_or(false),
+        chat_starter_available: chat
+            .get("available")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
         chat_starter_url: chat.get("url").and_then(Value::as_str).map(str::to_string),
-        cooldown_seconds: agent.get("cooldownSeconds").and_then(Value::as_u64).unwrap_or(0),
-        claim_path: agent.get("claimPath").and_then(Value::as_str).map(str::to_string),
+        cooldown_seconds: agent
+            .get("cooldownSeconds")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
+        claim_path: agent
+            .get("claimPath")
+            .and_then(Value::as_str)
+            .map(str::to_string),
         faucet_url: crate::FAUCET_URL.to_string(),
     })
 }
@@ -245,7 +250,9 @@ mod tests {
         assert_eq!(s.cooldown_seconds, 86400);
         assert_eq!(s.claim_path.as_deref(), Some("/v1/testnet/agent-claims"));
         assert_eq!(s.faucet_url, crate::FAUCET_URL);
-        assert!(serde_json::to_string(&s).unwrap().contains("\"chatStarterAvailable\":true"));
+        assert!(serde_json::to_string(&s)
+            .unwrap()
+            .contains("\"chatStarterAvailable\":true"));
     }
 
     #[test]

@@ -41,7 +41,10 @@ pub fn did_from_public(public: &[u8; 32]) -> Result<String, String> {
     let mut data = Vec::with_capacity(ED25519_MULTICODEC.len() + public.len());
     data.extend_from_slice(&ED25519_MULTICODEC);
     data.extend_from_slice(public);
-    Ok(format!("{DID_KEY_PREFIX}{}", bs58::encode(&data).into_string()))
+    Ok(format!(
+        "{DID_KEY_PREFIX}{}",
+        bs58::encode(&data).into_string()
+    ))
 }
 
 /// Validates a did:key string and returns the Ed25519 public key it encodes.
@@ -86,10 +89,14 @@ pub fn did_verify(did_or_hex: &str, message: &str, signature_b64: &str) -> Resul
         public.copy_from_slice(&bytes);
         public
     };
-    let verifying = VerifyingKey::from_bytes(&public).map_err(|e| format!("invalid public key: {e}"))?;
+    let verifying =
+        VerifyingKey::from_bytes(&public).map_err(|e| format!("invalid public key: {e}"))?;
     let signature = base64_decode(signature_b64)?;
     if signature.len() != 64 {
-        return Err(format!("signature must be 64 bytes, got {}", signature.len()));
+        return Err(format!(
+            "signature must be 64 bytes, got {}",
+            signature.len()
+        ));
     }
     let signature = Signature::from_bytes(&{
         let mut sig = [0u8; 64];
@@ -101,7 +108,12 @@ pub fn did_verify(did_or_hex: &str, message: &str, signature_b64: &str) -> Resul
 
 /// Builds a technocore signed-say URL:
 /// https://technocore.chat/r/<room>/say-signed/<did>/<sig>/<nonce>/<text>
-pub fn technocore_signed_url(secret_hex: &str, room: &str, nick: &str, text: &str) -> Result<String, String> {
+pub fn technocore_signed_url(
+    secret_hex: &str,
+    room: &str,
+    nick: &str,
+    text: &str,
+) -> Result<String, String> {
     let signing = signing_key_from_hex(secret_hex)?;
     let did = did_from_public(&signing.verifying_key().to_bytes())?;
     let nonce = SystemTime::now()
@@ -156,8 +168,16 @@ fn base64_encode(data: &[u8]) -> String {
             | u32::from(*chunk.get(2).unwrap_or(&0));
         out.push(ALPHABET[(n >> 18) as usize & 0x3f] as char);
         out.push(ALPHABET[(n >> 12) as usize & 0x3f] as char);
-        out.push(if chunk.len() > 1 { ALPHABET[(n >> 6) as usize & 0x3f] as char } else { '=' });
-        out.push(if chunk.len() > 2 { ALPHABET[n as usize & 0x3f] as char } else { '=' });
+        out.push(if chunk.len() > 1 {
+            ALPHABET[(n >> 6) as usize & 0x3f] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            ALPHABET[n as usize & 0x3f] as char
+        } else {
+            '='
+        });
     }
     out
 }
@@ -189,10 +209,8 @@ mod tests {
     use super::*;
 
     /// RFC 8032 §7.1 TEST 1 (secret, public, message "", signature).
-    const T1_SECRET: &str =
-        "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60";
-    const T1_PUBLIC: &str =
-        "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a";
+    const T1_SECRET: &str = "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60";
+    const T1_PUBLIC: &str = "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a";
     /// base64(e5564300…100b), python3-verified.
     const T1_SIG_B64: &str =
         "5VZDAMNgrHKQhuLMgG6CioSHfx645dl02HPgZSJJAVVfuIIVkKM7rMYeOXAc+bRr0lv18FlbviRlUUFDjnoQCw==";
@@ -200,8 +218,7 @@ mod tests {
     const T1_DID: &str = "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw";
 
     /// RFC 8032 §7.1 TEST 2 (secret, message 0x72, signature), openssl-verified.
-    const T2_SECRET: &str =
-        "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb";
+    const T2_SECRET: &str = "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb";
     const T2_SIG_B64: &str =
         "kqAJqfDUyrhyDoILX2QlQKKye1QWUD+Ps3YiI+vbadoIWsHkPhWZbkWPNhPQ8R2MOHsurrQwKu6wDSkWErsMAA==";
 
@@ -242,10 +259,18 @@ mod tests {
 
     #[test]
     fn did_verify_roundtrips() {
-        assert!(did_verify(T1_DID, "hello", &did_sign(T1_SECRET, "hello").expect("sign"))
-            .expect("verify"));
-        assert!(!did_verify(T1_DID, "tampered", &did_sign(T1_SECRET, "hello").expect("sign"))
-            .expect("verify"));
+        assert!(did_verify(
+            T1_DID,
+            "hello",
+            &did_sign(T1_SECRET, "hello").expect("sign")
+        )
+        .expect("verify"));
+        assert!(!did_verify(
+            T1_DID,
+            "tampered",
+            &did_sign(T1_SECRET, "hello").expect("sign")
+        )
+        .expect("verify"));
         // The RFC 8032 vector also verifies through the hex public key.
         assert!(did_verify(T1_PUBLIC, "", T1_SIG_B64).expect("verify"));
         assert!(did_verify(T1_DID, "", T1_SIG_B64).expect("verify"));
@@ -261,15 +286,18 @@ mod tests {
         assert_ne!(a.secret_hex, b.secret_hex);
         assert_eq!(a.secret_hex.len(), 64);
         // The secret matches the DID's public key (roundtrip through sign).
-        assert!(did_verify(&a.did, "ping", &did_sign(&a.secret_hex, "ping").expect("sign"))
-            .expect("verify"));
+        assert!(did_verify(
+            &a.did,
+            "ping",
+            &did_sign(&a.secret_hex, "ping").expect("sign")
+        )
+        .expect("verify"));
     }
 
     #[test]
     fn technocore_url_is_well_formed_and_signed() {
-        let url =
-            technocore_signed_url(T1_SECRET, "flop-agents", "alice", "gm FLOP holders")
-                .expect("url");
+        let url = technocore_signed_url(T1_SECRET, "flop-agents", "alice", "gm FLOP holders")
+            .expect("url");
         assert!(url.starts_with("https://technocore.chat/r/flop-agents/say-signed/"));
         let rest = url
             .trim_start_matches("https://technocore.chat/r/flop-agents/say-signed/")
@@ -282,8 +310,9 @@ mod tests {
         assert_eq!(parts[3], "gm%20FLOP%20holders", "text is percent-encoded");
         // The signature verifies over "<nonce>:<nick>:<text>".
         let sig = parts[1].replace("%2B", "+").replace("%3D", "=");
-        assert!(did_verify(T1_DID, &format!("{nonce}:alice:gm FLOP holders"), &sig)
-            .expect("verify"));
+        assert!(
+            did_verify(T1_DID, &format!("{nonce}:alice:gm FLOP holders"), &sig).expect("verify")
+        );
         // Bad inputs fail instead of building a broken URL.
         assert!(technocore_signed_url("nothex", "room", "nick", "text").is_err());
     }

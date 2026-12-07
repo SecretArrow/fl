@@ -131,8 +131,8 @@ pub(crate) fn leaderboard_payload() -> Result<Value, String> {
 pub(crate) fn ai_chat_payload(config_json: &str, messages_json: &str) -> Result<Value, String> {
     let config: ai::AiProviderConfig = serde_json::from_str(config_json)
         .map_err(|e| format!("invalid AI provider config: {e}"))?;
-    let messages: Vec<ai::AiMessage> = serde_json::from_str(messages_json)
-        .map_err(|e| format!("invalid AI messages: {e}"))?;
+    let messages: Vec<ai::AiMessage> =
+        serde_json::from_str(messages_json).map_err(|e| format!("invalid AI messages: {e}"))?;
     to_object(&ai::ai_chat(&config, &messages)?)
 }
 
@@ -352,8 +352,7 @@ mod tests {
     use super::*;
 
     /// RFC 8032 §7.1 TEST 1 secret + message "".
-    const T1_SECRET: &str =
-        "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60";
+    const T1_SECRET: &str = "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60";
     const T1_SIG_B64: &str =
         "5VZDAMNgrHKQhuLMgG6CioSHfx645dl02HPgZSJJAVVfuIIVkKM7rMYeOXAc+bRr0lv18FlbviRlUUFDjnoQCw==";
 
@@ -381,7 +380,13 @@ mod tests {
     fn version_payload_matches_core_version_payload_fields() {
         let v = parse(&envelope(version_payload()));
         for key in [
-            "ok", "version", "network", "chain", "ss58Format", "tokenSymbol", "tokenDecimals",
+            "ok",
+            "version",
+            "network",
+            "chain",
+            "ss58Format",
+            "tokenSymbol",
+            "tokenDecimals",
         ] {
             assert!(v.get(key).is_some(), "missing field {key}");
         }

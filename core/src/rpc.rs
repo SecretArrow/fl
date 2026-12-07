@@ -46,8 +46,8 @@ pub fn twox128(data: &[u8]) -> [u8; 16] {
 /// blake2b with a 16-byte digest (Substrate `Blake2_128` hasher).
 pub fn blake2_128(data: &[u8]) -> Result<[u8; 16], String> {
     let mut out = [0u8; 16];
-    let mut hasher = blake2::Blake2bVar::new(16)
-        .map_err(|e| format!("invalid blake2b digest size: {e}"))?;
+    let mut hasher =
+        blake2::Blake2bVar::new(16).map_err(|e| format!("invalid blake2b digest size: {e}"))?;
     hasher.update(data);
     hasher
         .finalize_variable(&mut out)
@@ -98,8 +98,7 @@ pub fn get_balance(address: &str) -> Result<AccountInfo, String> {
     let data = match result.as_str() {
         Some(hex_value) => {
             let raw = hex_value.strip_prefix("0x").unwrap_or(hex_value);
-            let bytes =
-                hex::decode(raw).map_err(|e| format!("invalid storage value hex: {e}"))?;
+            let bytes = hex::decode(raw).map_err(|e| format!("invalid storage value hex: {e}"))?;
             decode_account_value(&bytes)?
         }
         None => AccountData::default(), // storage absent: account not on-chain yet
@@ -179,9 +178,9 @@ mod tests {
 
     /// FLOP faucet signer public key (live-validated).
     const FAUCET_PUB: [u8; 32] = [
-        0x18, 0x09, 0x8f, 0xdc, 0x62, 0xcf, 0x4e, 0x1b, 0x65, 0xec, 0x83, 0x03, 0x07, 0x18,
-        0x0b, 0xad, 0x84, 0xe1, 0x05, 0x61, 0xe8, 0x53, 0x18, 0x3f, 0x9d, 0x48, 0xc2, 0x4c,
-        0x08, 0x8d, 0xa6, 0x25,
+        0x18, 0x09, 0x8f, 0xdc, 0x62, 0xcf, 0x4e, 0x1b, 0x65, 0xec, 0x83, 0x03, 0x07, 0x18, 0x0b,
+        0xad, 0x84, 0xe1, 0x05, 0x61, 0xe8, 0x53, 0x18, 0x3f, 0x9d, 0x48, 0xc2, 0x4c, 0x08, 0x8d,
+        0xa6, 0x25,
     ];
 
     /// Live System.Account storage key for the faucet signer (block ~981k).
@@ -211,7 +210,10 @@ mod tests {
     #[test]
     fn builds_live_validated_storage_key() {
         let key = system_account_storage_key(&FAUCET_PUB).expect("key");
-        let expected: String = STORAGE_KEY_FIXTURE.chars().filter(|c| !c.is_whitespace()).collect();
+        let expected: String = STORAGE_KEY_FIXTURE
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .collect();
         assert_eq!(hex::encode(key), expected);
     }
 
@@ -256,7 +258,10 @@ mod tests {
             nonce: 119948,
         };
         let v = serde_json::to_value(&info).expect("serialize");
-        assert_eq!(v["address"], json!("5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY"));
+        assert_eq!(
+            v["address"],
+            json!("5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY")
+        );
         assert_eq!(v["freeFlop"], json!("75907110.919971"));
         assert_eq!(v["reservedFlop"], json!("0"));
         assert_eq!(v["freePlanck"], json!("75907110919971123336661901"));

@@ -13,11 +13,16 @@ pub fn generate_mnemonic(words: u32) -> Result<String, String> {
     let word_count = match words {
         12 => 12,
         24 => 24,
-        _ => return Err(format!("mnemonic length must be 12 or 24 words, got {words}")),
+        _ => {
+            return Err(format!(
+                "mnemonic length must be 12 or 24 words, got {words}"
+            ))
+        }
     };
     let mut rng = rand::thread_rng();
-    let mnemonic = bip39::Mnemonic::generate_in_with(&mut rng, bip39::Language::English, word_count)
-        .map_err(|e| format!("mnemonic generation failed: {e}"))?;
+    let mnemonic =
+        bip39::Mnemonic::generate_in_with(&mut rng, bip39::Language::English, word_count)
+            .map_err(|e| format!("mnemonic generation failed: {e}"))?;
     Ok(mnemonic.words().collect::<Vec<&str>>().join(" "))
 }
 
@@ -54,8 +59,7 @@ fn wallet_from_entropy(entropy: &[u8], password: &str) -> Result<(String, [u8; 3
 /// expansion mode → (SS58 address format 42, public key). The expansion is
 /// validated against Substrate sp-core's sr25519 test vectors (see tests).
 fn sr25519_keypair_from_seed(seed: &[u8; 32]) -> Result<(String, [u8; 32]), String> {
-    let mini =
-        MiniSecretKey::from_bytes(seed).map_err(|e| format!("invalid sr25519 seed: {e}"))?;
+    let mini = MiniSecretKey::from_bytes(seed).map_err(|e| format!("invalid sr25519 seed: {e}"))?;
     let keypair = mini.expand_to_keypair(ExpansionMode::Ed25519);
     let public = keypair.public.to_bytes();
     Ok((
@@ -87,14 +91,11 @@ mod tests {
 
     /// sp-core sr25519 test vector 1: MiniSecretKey::from_bytes + Ed25519
     /// expansion (sr_test_vector_should_work).
-    const SPCORE_SEED_1: &str =
-        "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60";
-    const SPCORE_PUB_1: &str =
-        "44a996beb1eef7bdcab976ab6d2ca26104834164ecf28fb375600576fcc6eb0f";
+    const SPCORE_SEED_1: &str = "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60";
+    const SPCORE_PUB_1: &str = "44a996beb1eef7bdcab976ab6d2ca26104834164ecf28fb375600576fcc6eb0f";
     /// sp-core sr25519 test vector 2: seed b"12345678901234567890123456789012"
     /// (seeded_pair_should_work).
-    const SPCORE_PUB_2: &str =
-        "741c08a06f41c596608f6774259bd9043304adfa5d3eea62760bd9be97634d63";
+    const SPCORE_PUB_2: &str = "741c08a06f41c596608f6774259bd9043304adfa5d3eea62760bd9be97634d63";
 
     #[test]
     fn generates_valid_12_and_24_word_phrases() {
@@ -122,8 +123,10 @@ mod tests {
         assert!(verify_mnemonic(ZERO_ENTROPY_PHRASE));
         // Invalid: 12 x "abandon" has a wrong BIP39 checksum (the valid
         // zero-entropy phrase ends in "about").
-        assert!(!verify_mnemonic("abandon abandon abandon abandon abandon abandon \
-             abandon abandon abandon abandon abandon abandon"));
+        assert!(!verify_mnemonic(
+            "abandon abandon abandon abandon abandon abandon \
+             abandon abandon abandon abandon abandon abandon"
+        ));
         assert!(!verify_mnemonic(""));
         assert!(!verify_mnemonic("not a mnemonic phrase at all"));
     }
@@ -207,7 +210,9 @@ mod tests {
     #[test]
     fn rejects_mnemonics_with_wrong_entropy_lengths() {
         // 12 words of "abandon" + "about" is valid; a 13-word phrase is not.
-        assert!(!verify_mnemonic("abandon ability able about above absent absorb abstract \
-             absurd abuse access accident about"));
+        assert!(!verify_mnemonic(
+            "abandon ability able about above absent absorb abstract \
+             absurd abuse access accident about"
+        ));
     }
 }
