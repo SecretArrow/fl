@@ -9,7 +9,11 @@ env:
 
 jobs:
   instrumented:
-    runs-on: ubuntu-latest
+    # macOS runner: native emulator acceleration (HVF). The current Linux
+    # images ship without /dev/kvm, where the emulator refuses -accel off.
+    # Public repo => macOS minutes are free. arm64 system image matches the
+    # arm64 runner, so the Rust core is built for arm64-v8a.
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
 
@@ -20,7 +24,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-linux-android
+          targets: aarch64-linux-android
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -28,24 +32,24 @@ jobs:
 
       - name: Install NDK
         run: |
-          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
           SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SM" ]; then SM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager | sort | tail -1); fi
           yes | "$SM" --licenses > /dev/null
           "$SM" --install "ndk;${NDK_VERSION}" > /dev/null
           echo "ANDROID_NDK_HOME=$SDK/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
 
-      - name: Build Rust core (x86_64 for emulator)
+      - name: Build Rust core (arm64-v8a for emulator)
         run: |
           cargo install cargo-ndk --locked
           cd core
-          cargo ndk -t x86_64 -o ../android/app/src/main/jniLibs build --release
+          cargo ndk -t arm64-v8a -o ../android/app/src/main/jniLibs build --release
 
       - name: Instrumented tests (API 34 emulator)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          arch: x86_64
+          arch: arm64-v8a
           target: default
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
