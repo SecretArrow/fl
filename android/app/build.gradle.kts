@@ -10,7 +10,9 @@ plugins {
 
 android {
     namespace = "com.secretarrow.fl"
-    compileSdk = 36
+    // Compose 1.13.x / hilt-navigation-compose 1.4 AAR metadata requires 37.1+.
+    compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.secretarrow.fl"
