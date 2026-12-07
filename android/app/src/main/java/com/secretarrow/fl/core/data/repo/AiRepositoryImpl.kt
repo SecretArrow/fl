@@ -246,7 +246,9 @@ class AiRepositoryImpl
                 runCatching {
                     // java.util.Base64 is strict (any invalid character throws),
                     // unlike android.util.Base64 which can tolerate some input.
-                    java.util.Base64.getDecoder().decode(wrapper.enc)
+                    java.util.Base64
+                        .getDecoder()
+                        .decode(wrapper.enc)
                 }.getOrNull()
                     ?: throw FlCoreException("Stored AI API key is malformed. Re-enter it in Settings.")
             return try {
