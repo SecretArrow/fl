@@ -6,6 +6,7 @@ on:
     paths: ["core/**", ".github/workflows/rust-ci.yml"]
   pull_request:
     paths: ["core/**", ".github/workflows/rust-ci.yml"]
+  workflow_dispatch:
 
 jobs:
   core:

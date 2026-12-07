@@ -6,6 +6,7 @@ on:
     paths: ["android/**", "core/**", ".github/workflows/android-ci.yml"]
   pull_request:
     paths: ["android/**", "core/**", ".github/workflows/android-ci.yml"]
+  workflow_dispatch:
 
 env:
   NDK_VERSION: "27.2.12479018"
@@ -21,8 +22,6 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
-
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
@@ -33,9 +32,12 @@ jobs:
 
       - name: Install NDK
         run: |
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager --install "ndk;${NDK_VERSION}" > /dev/null
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SM" ]; then SM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager | sort | tail -1); fi
+          yes | "$SM" --licenses > /dev/null
+          "$SM" --install "ndk;${NDK_VERSION}" > /dev/null
+          echo "ANDROID_NDK_HOME=$SDK/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
 
       - name: Build Rust core (libflcore.so, 4 ABIs)
         run: |
