@@ -27,7 +27,6 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = dagger.hilt.android.testing.HiltTestApplication::class, sdk = [36])
 class GuideScreenTest {
-
     @get:Rule(order = 0)
     val hiltRule = HiltAndroidRule(this)
 
@@ -68,8 +67,10 @@ class GuideScreenTest {
 
         waitForText("Langkah 1: Buat dompet testnet")
         assertTrue(
-            composeRule.onAllNodesWithText("Langkah 1: Buat dompet testnet", substring = true)
-                .fetchSemanticsNodes().isNotEmpty(),
+            composeRule
+                .onAllNodesWithText("Langkah 1: Buat dompet testnet", substring = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty(),
         )
     }
 
@@ -79,8 +80,10 @@ class GuideScreenTest {
 
         waitForText("Apa itu FLOP Network dan airdrop genesis?")
         assertTrue(
-            composeRule.onAllNodesWithText("FLOP Network saat ini berjalan sebagai testnet publik", substring = true)
-                .fetchSemanticsNodes().isNotEmpty(),
+            composeRule
+                .onAllNodesWithText("FLOP Network saat ini berjalan sebagai testnet publik", substring = true)
+                .fetchSemanticsNodes()
+                .isNotEmpty(),
         )
     }
 }

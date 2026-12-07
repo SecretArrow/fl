@@ -20,66 +20,77 @@ import javax.inject.Singleton
  */
 interface CryptoVault {
     fun encrypt(plain: ByteArray): ByteArray
+
     fun decrypt(blob: ByteArray): ByteArray
 }
 
 @Singleton
-class KeystoreVault @Inject constructor() : CryptoVault {
-
-    override fun encrypt(plain: ByteArray): ByteArray {
-        val master = masterKey()
-        val dataKey = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
-        val cipher = Cipher.getInstance(TRANSFORMATION).apply {
-            init(Cipher.ENCRYPT_MODE, dataKey)
+class KeystoreVault
+    @Inject
+    constructor() : CryptoVault {
+        override fun encrypt(plain: ByteArray): ByteArray {
+            val master = masterKey()
+            val dataKey = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+            val cipher =
+                Cipher.getInstance(TRANSFORMATION).apply {
+                    init(Cipher.ENCRYPT_MODE, dataKey)
+                }
+            val cipherText = cipher.doFinal(plain)
+            val wrapped =
+                Cipher
+                    .getInstance(TRANSFORMATION)
+                    .apply {
+                        init(Cipher.WRAP_MODE, master)
+                    }.wrap(dataKey)
+            return byteArrayOf(MAGIC) + cipher.iv + wrapped + cipherText
         }
-        val cipherText = cipher.doFinal(plain)
-        val wrapped = Cipher.getInstance(TRANSFORMATION).apply {
-            init(Cipher.WRAP_MODE, master)
-        }.wrap(dataKey)
-        return byteArrayOf(MAGIC) + cipher.iv + wrapped + cipherText
-    }
 
-    override fun decrypt(blob: ByteArray): ByteArray {
-        require(blob.firstOrNull() == MAGIC) { "Unknown vault blob" }
-        var offset = 1
-        val iv = blob.copyOfRange(offset, offset + IV_LEN).also { offset += IV_LEN }
-        // Wrapped AES-256 key under GCM is always 32 bytes + 16-byte tag.
-        val wrappedKey = blob.copyOfRange(offset, offset + WRAPPED_KEY_LEN).also { offset += WRAPPED_KEY_LEN }
-        val cipherText = blob.copyOfRange(offset, blob.size)
-        val master = masterKey()
-        val dataKey = Cipher.getInstance(TRANSFORMATION).apply {
-            init(Cipher.UNWRAP_MODE, master)
-        }.unwrap(wrappedKey, "AES", Cipher.SECRET_KEY) as SecretKey
-        return Cipher.getInstance(TRANSFORMATION).apply {
-            init(Cipher.DECRYPT_MODE, dataKey, GCMParameterSpec(TAG_BITS, iv))
-        }.doFinal(cipherText)
-    }
+        override fun decrypt(blob: ByteArray): ByteArray {
+            require(blob.firstOrNull() == MAGIC) { "Unknown vault blob" }
+            var offset = 1
+            val iv = blob.copyOfRange(offset, offset + IV_LEN).also { offset += IV_LEN }
+            // Wrapped AES-256 key under GCM is always 32 bytes + 16-byte tag.
+            val wrappedKey = blob.copyOfRange(offset, offset + WRAPPED_KEY_LEN).also { offset += WRAPPED_KEY_LEN }
+            val cipherText = blob.copyOfRange(offset, blob.size)
+            val master = masterKey()
+            val dataKey =
+                Cipher
+                    .getInstance(TRANSFORMATION)
+                    .apply {
+                        init(Cipher.UNWRAP_MODE, master)
+                    }.unwrap(wrappedKey, "AES", Cipher.SECRET_KEY) as SecretKey
+            return Cipher
+                .getInstance(TRANSFORMATION)
+                .apply {
+                    init(Cipher.DECRYPT_MODE, dataKey, GCMParameterSpec(TAG_BITS, iv))
+                }.doFinal(cipherText)
+        }
 
-    private fun masterKey(): SecretKey {
-        val ks = KeyStore.getInstance(PROVIDER).apply { load(null) }
-        (ks.getKey(MASTER_ALIAS, null) as? SecretKey)?.let { return it }
-        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVIDER)
-        generator.init(
-            KeyGenParameterSpec.Builder(
-                MASTER_ALIAS,
-                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT or
-                    KeyProperties.PURPOSE_WRAP_KEY,
+        private fun masterKey(): SecretKey {
+            val ks = KeyStore.getInstance(PROVIDER).apply { load(null) }
+            (ks.getKey(MASTER_ALIAS, null) as? SecretKey)?.let { return it }
+            val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVIDER)
+            generator.init(
+                KeyGenParameterSpec
+                    .Builder(
+                        MASTER_ALIAS,
+                        KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT or
+                            KeyProperties.PURPOSE_WRAP_KEY,
+                    ).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(256)
+                    .build(),
             )
-                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setKeySize(256)
-                .build(),
-        )
-        return generator.generateKey()
-    }
+            return generator.generateKey()
+        }
 
-    companion object {
-        private const val PROVIDER = "AndroidKeyStore"
-        private const val MASTER_ALIAS = "fl_master_key"
-        private const val TRANSFORMATION = "AES/GCM/NoPadding"
-        private const val MAGIC: Byte = 0x46 // 'F'
-        private const val IV_LEN = 12
-        private const val WRAPPED_KEY_LEN = 48 // 32-byte AES-256 key + 16-byte GCM tag
-        private const val TAG_BITS = 128
+        companion object {
+            private const val PROVIDER = "AndroidKeyStore"
+            private const val MASTER_ALIAS = "fl_master_key"
+            private const val TRANSFORMATION = "AES/GCM/NoPadding"
+            private const val MAGIC: Byte = 0x46 // 'F'
+            private const val IV_LEN = 12
+            private const val WRAPPED_KEY_LEN = 48 // 32-byte AES-256 key + 16-byte GCM tag
+            private const val TAG_BITS = 128
+        }
     }
-}

@@ -62,11 +62,12 @@ fun CreateWalletScreen(nav: Nav) {
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
@@ -74,11 +75,14 @@ fun CreateWalletScreen(nav: Nav) {
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
-        StepIndicator(step = when {
-            state.savedConfirmed -> 3
-            state.account != null -> 2
-            else -> 1
-        })
+        StepIndicator(
+            step =
+                when {
+                    state.savedConfirmed -> 3
+                    state.account != null -> 2
+                    else -> 1
+                },
+        )
         val error = state.error
         if (error != null) {
             InlineBanner(
@@ -131,8 +135,9 @@ fun CreateWalletScreen(nav: Nav) {
                 color = MaterialTheme.colorScheme.onSurface,
             )
             InlineBanner(
-                text = "Wallet \"${account.name}\" created. Keep the phrase safe — it is the only way " +
-                    "to restore this wallet.",
+                text =
+                    "Wallet \"${account.name}\" created. Keep the phrase safe — it is the only way " +
+                        "to restore this wallet.",
                 severity = BannerSeverity.Success,
             )
             Text(
@@ -152,19 +157,21 @@ fun CreateWalletScreen(nav: Nav) {
                 color = MaterialTheme.colorScheme.onSurface,
             )
             InlineBanner(
-                text = "Never share your recovery phrase. The FLOP team will never ask for it. " +
-                    "Anyone holding it controls your wallet.",
+                text =
+                    "Never share your recovery phrase. The FLOP team will never ask for it. " +
+                        "Anyone holding it controls your wallet.",
                 severity = BannerSeverity.Warning,
             )
             val mnemonic = state.mnemonic
             if (mnemonic == null) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
-                        .clickable(onClick = viewModel::reveal)
-                        .padding(24.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+                            .clickable(onClick = viewModel::reveal)
+                            .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -186,11 +193,12 @@ fun CreateWalletScreen(nav: Nav) {
                 }
             } else {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
-                        .padding(16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+                            .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
@@ -226,9 +234,10 @@ private fun StepIndicator(step: Int) {
                 text = "${index + 1}. $label",
                 style = MaterialTheme.typography.labelMedium,
                 color = color,
-                modifier = Modifier
-                    .background(color.copy(alpha = 0.12f), RoundedCornerShape(8.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                modifier =
+                    Modifier
+                        .background(color.copy(alpha = 0.12f), RoundedCornerShape(8.dp))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }
     }

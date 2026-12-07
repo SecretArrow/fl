@@ -7,7 +7,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.test.core.app.ApplicationProvider
 import com.secretarrow.fl.core.crypto.CryptoVault
 import com.secretarrow.fl.core.data.model.AiMessage
-import com.secretarrow.fl.core.data.model.AiProviderConfig
 import com.secretarrow.fl.core.data.model.AiRole
 import com.secretarrow.fl.core.data.model.ChatSession
 import com.secretarrow.fl.core.data.model.TaskState
@@ -36,7 +35,6 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class AiRepositoryImplTest {
-
     private lateinit var bridge: FakeFlCoreBridge
     private lateinit var vault: CryptoVault
     private lateinit var dataStore: DataStore<Preferences>
@@ -62,179 +60,200 @@ class AiRepositoryImplTest {
     }
 
     @Test
-    fun `saveConfig stores the api key encrypted, never in plain text`() = runTest {
-        repo.saveConfig(testAiProviderConfig(id = "cfg-1", apiKey = "sk-super-secret-key"))
+    fun `saveConfig stores the api key encrypted, never in plain text`() =
+        runTest {
+            repo.saveConfig(testAiProviderConfig(id = "cfg-1", apiKey = "sk-super-secret-key"))
 
-        val raw = dataStore.data.first()[AiRepoKeys.CONFIGS]!!
-        assertTrue(raw.contains("\"enc\""))
-        assertFalse(raw.contains("sk-super-secret-key"))
-    }
-
-    @Test
-    fun `configs flow returns the decrypted api key`() = runTest {
-        repo.saveConfig(testAiProviderConfig(id = "cfg-1", apiKey = "sk-super-secret-key"))
-
-        val configs = repo.configs.first()
-        assertEquals(1, configs.size)
-        assertEquals("sk-super-secret-key", configs.single().apiKey)
-    }
-
-    @Test
-    fun `the first saved config becomes the active one`() = runTest {
-        repo.saveConfig(testAiProviderConfig(id = "cfg-1"))
-
-        assertEquals("cfg-1", repo.activeConfig.first()?.id)
-        assertEquals("cfg-1", dataStore.data.first()[AiRepoKeys.ACTIVE_CONFIG])
-    }
-
-    @Test
-    fun `saving the same id replaces the config instead of duplicating it`() = runTest {
-        repo.saveConfig(testAiProviderConfig(id = "cfg-1", model = "old-model"))
-        repo.saveConfig(testAiProviderConfig(id = "cfg-1", model = "new-model"))
-
-        val configs = repo.configs.first()
-        assertEquals(1, configs.size)
-        assertEquals("new-model", configs.single().model)
-    }
-
-    @Test
-    fun `deleting the active config clears the active selection`() = runTest {
-        repo.saveConfig(testAiProviderConfig(id = "cfg-1"))
-        repo.deleteConfig("cfg-1")
-
-        assertNull(repo.activeConfig.first())
-        assertNull(dataStore.data.first()[AiRepoKeys.ACTIVE_CONFIG])
-        assertTrue(repo.configs.first().isEmpty())
-    }
-
-    @Test
-    fun `setActiveConfig null clears the active id`() = runTest {
-        repo.saveConfig(testAiProviderConfig(id = "cfg-1"))
-        repo.setActiveConfig("cfg-1")
-
-        repo.setActiveConfig(null)
-
-        assertNull(repo.activeConfig.first())
-    }
-
-    @Test
-    fun `newSession creates a chat and deleteSession removes it`() = runTest {
-        val session = repo.newSession()
-
-        assertEquals("New chat", session.title)
-        assertEquals(listOf(session.id), repo.sessions.first().map { it.id })
-
-        repo.deleteSession(session.id)
-        assertTrue(repo.sessions.first().isEmpty())
-    }
-
-    @Test
-    fun `send fails without a configured provider`() = runTest {
-        val session = repo.newSession()
-
-        try {
-            repo.send(session.id, "hello")
-            error("expected IllegalStateException")
-        } catch (expected: IllegalStateException) {
-            assertEquals("No AI provider configured", expected.message)
+            val raw = dataStore.data.first()[AiRepoKeys.CONFIGS]!!
+            assertTrue(raw.contains("\"enc\""))
+            assertFalse(raw.contains("sk-super-secret-key"))
         }
-    }
 
     @Test
-    fun `send fails for an unknown session`() = runTest {
-        repo.saveConfig(testAiProviderConfig(id = "cfg-1"))
+    fun `configs flow returns the decrypted api key`() =
+        runTest {
+            repo.saveConfig(testAiProviderConfig(id = "cfg-1", apiKey = "sk-super-secret-key"))
 
-        try {
-            repo.send("missing-session", "hello")
-            error("expected IllegalStateException")
-        } catch (expected: IllegalStateException) {
-            assertEquals("Chat session not found", expected.message)
+            val configs = repo.configs.first()
+            assertEquals(1, configs.size)
+            assertEquals("sk-super-secret-key", configs.single().apiKey)
         }
-    }
 
     @Test
-    fun `send builds the FL Assistant system prompt and appends the user message`() = runTest {
-        repo.saveConfig(testAiProviderConfig(id = "cfg-1"))
-        val session = repo.newSession()
+    fun `the first saved config becomes the active one`() =
+        runTest {
+            repo.saveConfig(testAiProviderConfig(id = "cfg-1"))
 
-        val updated = repo.send(session.id, "hello")
-
-        // Exactly one core call with [System prompt, User message].
-        assertEquals(1, bridge.aiChatCalls.size)
-        val (_, messages) = bridge.aiChatCalls.single()
-        assertEquals(2, messages.size)
-        assertEquals(AiRole.System, messages.first().role)
-        val systemPrompt = messages.first().content
-        assertTrue(systemPrompt.contains("You are FL Assistant"))
-        assertTrue(systemPrompt.contains("(Guide updated 2026-12-07)"))
-        assertTrue(systemPrompt.contains("User progress: 1 of 2 airdrop tasks done."))
-        assertEquals(AiRole.User, messages.last().role)
-        assertEquals("hello", messages.last().content)
-        // The returned session is the visible chat: user + assistant, no system turn.
-        assertEquals(listOf(AiRole.User, AiRole.Assistant), updated.messages.map { it.role })
-        assertEquals("hello", updated.title)
-        assertTrue(updated.messages.last().content.isNotEmpty())
-    }
-
-    @Test
-    fun `send keeps prior history, filters system turns and keeps the session title`() = runTest {
-        repo.saveConfig(testAiProviderConfig(id = "cfg-1"))
-        val session = ChatSession(
-            id = "seeded-session",
-            title = "New chat",
-            createdAt = 0L,
-            messages = listOf(
-                AiMessage(role = AiRole.System, content = "stale system prompt"),
-                AiMessage(role = AiRole.User, content = "q1"),
-                AiMessage(role = AiRole.Assistant, content = "a1"),
-            ),
-        )
-        dataStore.edit { prefs -> prefs[AiRepoKeys.SESSIONS] = json.encodeToString(listOf(session)) }
-
-        val updated = repo.send("seeded-session", "q2")
-
-        val (_, messages) = bridge.aiChatCalls.single()
-        assertEquals(
-            listOf(AiRole.System, AiRole.User, AiRole.Assistant, AiRole.User),
-            messages.map { it.role },
-        )
-        assertEquals("q1", messages[1].content)
-        assertEquals("New chat", updated.title) // history was not empty, title unchanged
-    }
-
-    @Test
-    fun `stored api key that is not base64 fails with a clear message`() = runTest {
-        val config = testAiProviderConfig(id = "cfg-1", apiKey = "{\"enc\":\"this is not base64!!!\"}")
-        dataStore.edit { prefs -> prefs[AiRepoKeys.CONFIGS] = json.encodeToString(listOf(config)) }
-
-        try {
-            repo.configs.first()
-            error("expected FlCoreException")
-        } catch (expected: FlCoreException) {
-            assertEquals("Stored AI API key is malformed. Re-enter it in Settings.", expected.message)
+            assertEquals("cfg-1", repo.activeConfig.first()?.id)
+            assertEquals("cfg-1", dataStore.data.first()[AiRepoKeys.ACTIVE_CONFIG])
         }
-    }
 
     @Test
-    fun `stored api key that no longer decrypts fails with a clear message`() = runTest {
-        val config = testAiProviderConfig(id = "cfg-1", apiKey = "{\"enc\":\"QUFBQQ==\"}") // valid base64, not a vault blob
-        dataStore.edit { prefs -> prefs[AiRepoKeys.CONFIGS] = json.encodeToString(listOf(config)) }
+    fun `saving the same id replaces the config instead of duplicating it`() =
+        runTest {
+            repo.saveConfig(testAiProviderConfig(id = "cfg-1", model = "old-model"))
+            repo.saveConfig(testAiProviderConfig(id = "cfg-1", model = "new-model"))
 
-        try {
-            repo.configs.first()
-            error("expected FlCoreException")
-        } catch (expected: FlCoreException) {
-            assertEquals("Stored AI API key could not be decrypted. Re-enter it in Settings.", expected.message)
+            val configs = repo.configs.first()
+            assertEquals(1, configs.size)
+            assertEquals("new-model", configs.single().model)
         }
-    }
 
     @Test
-    fun `testConfig asks the core for the model list`() = runTest {
-        val config = testAiProviderConfig(id = "cfg-1")
-        assertTrue(repo.testConfig(config))
+    fun `deleting the active config clears the active selection`() =
+        runTest {
+            repo.saveConfig(testAiProviderConfig(id = "cfg-1"))
+            repo.deleteConfig("cfg-1")
 
-        bridge.aiModelsResult = emptyList()
-        assertFalse(repo.testConfig(config))
-        assertEquals(listOf(config, config), bridge.aiModelsCalls)
-    }
+            assertNull(repo.activeConfig.first())
+            assertNull(dataStore.data.first()[AiRepoKeys.ACTIVE_CONFIG])
+            assertTrue(repo.configs.first().isEmpty())
+        }
+
+    @Test
+    fun `setActiveConfig null clears the active id`() =
+        runTest {
+            repo.saveConfig(testAiProviderConfig(id = "cfg-1"))
+            repo.setActiveConfig("cfg-1")
+
+            repo.setActiveConfig(null)
+
+            assertNull(repo.activeConfig.first())
+        }
+
+    @Test
+    fun `newSession creates a chat and deleteSession removes it`() =
+        runTest {
+            val session = repo.newSession()
+
+            assertEquals("New chat", session.title)
+            assertEquals(listOf(session.id), repo.sessions.first().map { it.id })
+
+            repo.deleteSession(session.id)
+            assertTrue(repo.sessions.first().isEmpty())
+        }
+
+    @Test
+    fun `send fails without a configured provider`() =
+        runTest {
+            val session = repo.newSession()
+
+            try {
+                repo.send(session.id, "hello")
+                error("expected IllegalStateException")
+            } catch (expected: IllegalStateException) {
+                assertEquals("No AI provider configured", expected.message)
+            }
+        }
+
+    @Test
+    fun `send fails for an unknown session`() =
+        runTest {
+            repo.saveConfig(testAiProviderConfig(id = "cfg-1"))
+
+            try {
+                repo.send("missing-session", "hello")
+                error("expected IllegalStateException")
+            } catch (expected: IllegalStateException) {
+                assertEquals("Chat session not found", expected.message)
+            }
+        }
+
+    @Test
+    fun `send builds the FL Assistant system prompt and appends the user message`() =
+        runTest {
+            repo.saveConfig(testAiProviderConfig(id = "cfg-1"))
+            val session = repo.newSession()
+
+            val updated = repo.send(session.id, "hello")
+
+            // Exactly one core call with [System prompt, User message].
+            assertEquals(1, bridge.aiChatCalls.size)
+            val (_, messages) = bridge.aiChatCalls.single()
+            assertEquals(2, messages.size)
+            assertEquals(AiRole.System, messages.first().role)
+            val systemPrompt = messages.first().content
+            assertTrue(systemPrompt.contains("You are FL Assistant"))
+            assertTrue(systemPrompt.contains("(Guide updated 2026-12-07)"))
+            assertTrue(systemPrompt.contains("User progress: 1 of 2 airdrop tasks done."))
+            assertEquals(AiRole.User, messages.last().role)
+            assertEquals("hello", messages.last().content)
+            // The returned session is the visible chat: user + assistant, no system turn.
+            assertEquals(listOf(AiRole.User, AiRole.Assistant), updated.messages.map { it.role })
+            assertEquals("hello", updated.title)
+            assertTrue(
+                updated.messages
+                    .last()
+                    .content
+                    .isNotEmpty(),
+            )
+        }
+
+    @Test
+    fun `send keeps prior history, filters system turns and keeps the session title`() =
+        runTest {
+            repo.saveConfig(testAiProviderConfig(id = "cfg-1"))
+            val session =
+                ChatSession(
+                    id = "seeded-session",
+                    title = "New chat",
+                    createdAt = 0L,
+                    messages =
+                        listOf(
+                            AiMessage(role = AiRole.System, content = "stale system prompt"),
+                            AiMessage(role = AiRole.User, content = "q1"),
+                            AiMessage(role = AiRole.Assistant, content = "a1"),
+                        ),
+                )
+            dataStore.edit { prefs -> prefs[AiRepoKeys.SESSIONS] = json.encodeToString(listOf(session)) }
+
+            val updated = repo.send("seeded-session", "q2")
+
+            val (_, messages) = bridge.aiChatCalls.single()
+            assertEquals(
+                listOf(AiRole.System, AiRole.User, AiRole.Assistant, AiRole.User),
+                messages.map { it.role },
+            )
+            assertEquals("q1", messages[1].content)
+            assertEquals("New chat", updated.title) // history was not empty, title unchanged
+        }
+
+    @Test
+    fun `stored api key that is not base64 fails with a clear message`() =
+        runTest {
+            val config = testAiProviderConfig(id = "cfg-1", apiKey = "{\"enc\":\"this is not base64!!!\"}")
+            dataStore.edit { prefs -> prefs[AiRepoKeys.CONFIGS] = json.encodeToString(listOf(config)) }
+
+            try {
+                repo.configs.first()
+                error("expected FlCoreException")
+            } catch (expected: FlCoreException) {
+                assertEquals("Stored AI API key is malformed. Re-enter it in Settings.", expected.message)
+            }
+        }
+
+    @Test
+    fun `stored api key that no longer decrypts fails with a clear message`() =
+        runTest {
+            val config = testAiProviderConfig(id = "cfg-1", apiKey = "{\"enc\":\"QUFBQQ==\"}") // valid base64, not a vault blob
+            dataStore.edit { prefs -> prefs[AiRepoKeys.CONFIGS] = json.encodeToString(listOf(config)) }
+
+            try {
+                repo.configs.first()
+                error("expected FlCoreException")
+            } catch (expected: FlCoreException) {
+                assertEquals("Stored AI API key could not be decrypted. Re-enter it in Settings.", expected.message)
+            }
+        }
+
+    @Test
+    fun `testConfig asks the core for the model list`() =
+        runTest {
+            val config = testAiProviderConfig(id = "cfg-1")
+            assertTrue(repo.testConfig(config))
+
+            bridge.aiModelsResult = emptyList()
+            assertFalse(repo.testConfig(config))
+            assertEquals(listOf(config, config), bridge.aiModelsCalls)
+        }
 }

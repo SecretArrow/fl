@@ -17,108 +17,127 @@ import org.junit.Rule
 import org.junit.Test
 
 class StatsViewModelTest {
-
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
     private val statsRepo = FakeStatsRepository()
 
     @Test
-    fun `initial state shows cached stats after the first refresh`() = runTest {
-        val vm = StatsViewModel(statsRepo)
-        collectInBackground(vm)
+    fun `initial state shows cached stats after the first refresh`() =
+        runTest {
+            val vm = StatsViewModel(statsRepo)
+            collectInBackground(vm)
 
-        advanceUntilIdle()
-        val state = vm.uiState.value
+            advanceUntilIdle()
+            val state = vm.uiState.value
 
-        assertEquals(980_903L, state.stats?.headBlock)
-        assertEquals(204, state.stats?.readyMiners)
-        assertTrue(!state.loading)
-        assertNull(state.error)
-    }
-
-    @Test
-    fun `leaderboard is limited to twelve miners`() = runTest {
-        statsRepo.leaderboardFlow.value = (1..15).map { testMinerInfo("miner-$it") }
-        val vm = StatsViewModel(statsRepo)
-        collectInBackground(vm)
-
-        advanceUntilIdle()
-
-        assertEquals(12, vm.uiState.value.leaderboard.size)
-        assertEquals("miner-1", vm.uiState.value.leaderboard.first().name)
-    }
+            assertEquals(980_903L, state.stats?.headBlock)
+            assertEquals(204, state.stats?.readyMiners)
+            assertTrue(!state.loading)
+            assertNull(state.error)
+        }
 
     @Test
-    fun `a failed refresh surfaces the error message`() = runTest {
-        statsRepo.refreshImpl = { throw networkError() }
-        val vm = StatsViewModel(statsRepo)
-        collectInBackground(vm)
+    fun `leaderboard is limited to twelve miners`() =
+        runTest {
+            statsRepo.leaderboardFlow.value = (1..15).map { testMinerInfo("miner-$it") }
+            val vm = StatsViewModel(statsRepo)
+            collectInBackground(vm)
 
-        advanceUntilIdle()
-        val state = vm.uiState.value
+            advanceUntilIdle()
 
-        assertEquals("offline (test)", state.error)
-        assertTrue(!state.loading)
-        assertNull(state.stats)
-    }
-
-    @Test
-    fun `a failed refresh without a message falls back to a generic error`() = runTest {
-        statsRepo.refreshImpl = { throw RuntimeException() }
-        val vm = StatsViewModel(statsRepo)
-        collectInBackground(vm)
-
-        advanceUntilIdle()
-
-        assertEquals("Network stats are unavailable", vm.uiState.value.error)
-    }
+            assertEquals(12, vm.uiState.value.leaderboard.size)
+            assertEquals(
+                "miner-1",
+                vm.uiState.value.leaderboard
+                    .first()
+                    .name,
+            )
+        }
 
     @Test
-    fun `a blank error message is replaced by the generic error`() = runTest {
-        statsRepo.refreshImpl = { throw RuntimeException(" ") }
-        val vm = StatsViewModel(statsRepo)
-        collectInBackground(vm)
+    fun `a failed refresh surfaces the error message`() =
+        runTest {
+            statsRepo.refreshImpl = { throw networkError() }
+            val vm = StatsViewModel(statsRepo)
+            collectInBackground(vm)
 
-        advanceUntilIdle()
+            advanceUntilIdle()
+            val state = vm.uiState.value
 
-        assertEquals("Network stats are unavailable", vm.uiState.value.error)
-    }
-
-    @Test
-    fun `a successful retry clears the error`() = runTest {
-        val vm = StatsViewModel(statsRepo)
-        collectInBackground(vm)
-        advanceUntilIdle()
-
-        statsRepo.refreshImpl = { throw networkError() }
-        vm.refresh()
-        advanceUntilIdle()
-        assertEquals("offline (test)", vm.uiState.value.error)
-
-        statsRepo.refreshImpl = { testNetworkStats(headBlock = 42).also { statsRepo.cachedFlow.value = it } }
-        vm.refresh()
-        advanceUntilIdle()
-
-        assertEquals(42L, vm.uiState.value.stats?.headBlock)
-        assertNull(vm.uiState.value.error)
-        assertEquals(3, statsRepo.refreshCalls.size)
-    }
+            assertEquals("offline (test)", state.error)
+            assertTrue(!state.loading)
+            assertNull(state.stats)
+        }
 
     @Test
-    fun `uiState reports loading until stats have arrived`() = runTest {
-        // Before any subscription and refresh, the initial UiState defaults to loading.
-        val vm = StatsViewModel(statsRepo)
+    fun `a failed refresh without a message falls back to a generic error`() =
+        runTest {
+            statsRepo.refreshImpl = { throw RuntimeException() }
+            val vm = StatsViewModel(statsRepo)
+            collectInBackground(vm)
 
-        assertTrue(vm.uiState.value.loading)
-        assertEquals(null, vm.uiState.value.stats)
+            advanceUntilIdle()
 
-        collectInBackground(vm)
-        advanceUntilIdle()
+            assertEquals("Network stats are unavailable", vm.uiState.value.error)
+        }
 
-        assertTrue(!vm.uiState.value.loading)
-        assertEquals(980_903L, vm.uiState.value.stats?.headBlock)
-    }
+    @Test
+    fun `a blank error message is replaced by the generic error`() =
+        runTest {
+            statsRepo.refreshImpl = { throw RuntimeException(" ") }
+            val vm = StatsViewModel(statsRepo)
+            collectInBackground(vm)
+
+            advanceUntilIdle()
+
+            assertEquals("Network stats are unavailable", vm.uiState.value.error)
+        }
+
+    @Test
+    fun `a successful retry clears the error`() =
+        runTest {
+            val vm = StatsViewModel(statsRepo)
+            collectInBackground(vm)
+            advanceUntilIdle()
+
+            statsRepo.refreshImpl = { throw networkError() }
+            vm.refresh()
+            advanceUntilIdle()
+            assertEquals("offline (test)", vm.uiState.value.error)
+
+            statsRepo.refreshImpl = { testNetworkStats(headBlock = 42).also { statsRepo.cachedFlow.value = it } }
+            vm.refresh()
+            advanceUntilIdle()
+
+            assertEquals(
+                42L,
+                vm.uiState.value.stats
+                    ?.headBlock,
+            )
+            assertNull(vm.uiState.value.error)
+            assertEquals(3, statsRepo.refreshCalls.size)
+        }
+
+    @Test
+    fun `uiState reports loading until stats have arrived`() =
+        runTest {
+            // Before any subscription and refresh, the initial UiState defaults to loading.
+            val vm = StatsViewModel(statsRepo)
+
+            assertTrue(vm.uiState.value.loading)
+            assertEquals(null, vm.uiState.value.stats)
+
+            collectInBackground(vm)
+            advanceUntilIdle()
+
+            assertTrue(!vm.uiState.value.loading)
+            assertEquals(
+                980_903L,
+                vm.uiState.value.stats
+                    ?.headBlock,
+            )
+        }
 
     /**
      * uiState is a stateIn(WhileSubscribed) flow, so tests keep a background collector

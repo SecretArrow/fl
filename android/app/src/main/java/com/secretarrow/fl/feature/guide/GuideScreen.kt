@@ -47,20 +47,22 @@ fun GuideScreen(nav: Nav) {
 
     when {
         state.loading -> LoadingState(label = "Loading guide…")
-        state.guide == null -> ErrorState(
-            message = state.error ?: "The guide is unavailable.",
-            onRetry = viewModel::retry,
-        )
+        state.guide == null ->
+            ErrorState(
+                message = state.error ?: "The guide is unavailable.",
+                onRetry = viewModel::retry,
+            )
         else -> {
             val guide = state.guide
             var expandedId by remember(guide.updatedAt) {
                 mutableStateOf(guide.sections.firstOrNull()?.id)
             }
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = 20.dp),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = 20.dp),
             ) {
                 Text(
                     "FLOP field guide",
@@ -68,8 +70,9 @@ fun GuideScreen(nav: Nav) {
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 )
                 InlineBanner(
-                    text = "Never share your seed phrase. There is no official Discord/Telegram. " +
-                        "Any 'FLOP' token for sale today is a scam.",
+                    text =
+                        "Never share your seed phrase. There is no official Discord/Telegram. " +
+                            "Any 'FLOP' token for sale today is a scam.",
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                     severity = BannerSeverity.Warning,
                 )
@@ -102,17 +105,19 @@ private fun GuideSectionCard(
     openLink: (String) -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onToggle)
-                .padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onToggle)
+                    .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -129,10 +134,11 @@ private fun GuideSectionCard(
             )
         }
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .animateContentSize()
-                .padding(start = 16.dp, end = 16.dp, bottom = if (expanded) 16.dp else 0.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .animateContentSize()
+                    .padding(start = 16.dp, end = 16.dp, bottom = if (expanded) 16.dp else 0.dp),
         ) {
             if (expanded) {
                 Text(section.intro, style = MaterialTheme.typography.bodyMedium)

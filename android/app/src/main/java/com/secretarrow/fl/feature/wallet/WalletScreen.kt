@@ -59,14 +59,15 @@ fun WalletScreen(nav: Nav) {
     when (val s = state) {
         WalletUiState.Loading -> LoadingState(label = "Loading your wallets…")
         is WalletUiState.Error -> ErrorState(message = s.message, onRetry = { viewModel.refresh() })
-        is WalletUiState.Content -> WalletContent(
-            state = s,
-            nav = nav,
-            onRefresh = viewModel::refresh,
-            onClaim = viewModel::faucetClaim,
-            onDismissClaim = viewModel::dismissClaim,
-            onSetActive = viewModel::setActive,
-        )
+        is WalletUiState.Content ->
+            WalletContent(
+                state = s,
+                nav = nav,
+                onRefresh = viewModel::refresh,
+                onClaim = viewModel::faucetClaim,
+                onDismissClaim = viewModel::dismissClaim,
+                onSetActive = viewModel::setActive,
+            )
     }
 }
 
@@ -99,36 +100,41 @@ private fun WalletContent(
         }
         when (val claim = state.claim) {
             ClaimUi.Idle -> Unit
-            ClaimUi.Claiming -> item(key = "claim-claiming", contentType = "banner") {
-                InlineBanner(text = "Claiming from the faucet…", severity = BannerSeverity.Info)
-            }
-            is ClaimUi.NeedsWeb -> item(key = "claim-needs-web", contentType = "banner") {
-                InlineBanner(
-                    text = claim.message,
-                    severity = BannerSeverity.Warning,
-                    action = {
-                        FlTextButton(text = "Open web faucet", onClick = { nav.openExternal(claim.url) })
-                    },
-                )
-            }
-            is ClaimUi.Granted -> item(key = "claim-granted", contentType = "banner") {
-                InlineBanner(
-                    text = if (claim.amountFlop.isBlank()) {
-                        "Faucet claim processed. Balance updated."
-                    } else {
-                        "Claimed ${Formatters.formatFlop(claim.amountFlop)} FLOP. Balance updated."
-                    },
-                    severity = BannerSeverity.Success,
-                    action = { FlTextButton(text = "Dismiss", onClick = onDismissClaim) },
-                )
-            }
-            is ClaimUi.Failed -> item(key = "claim-failed", contentType = "banner") {
-                InlineBanner(
-                    text = claim.message,
-                    severity = BannerSeverity.Error,
-                    action = { FlTextButton(text = "Retry", onClick = onClaim) },
-                )
-            }
+            ClaimUi.Claiming ->
+                item(key = "claim-claiming", contentType = "banner") {
+                    InlineBanner(text = "Claiming from the faucet…", severity = BannerSeverity.Info)
+                }
+            is ClaimUi.NeedsWeb ->
+                item(key = "claim-needs-web", contentType = "banner") {
+                    InlineBanner(
+                        text = claim.message,
+                        severity = BannerSeverity.Warning,
+                        action = {
+                            FlTextButton(text = "Open web faucet", onClick = { nav.openExternal(claim.url) })
+                        },
+                    )
+                }
+            is ClaimUi.Granted ->
+                item(key = "claim-granted", contentType = "banner") {
+                    InlineBanner(
+                        text =
+                            if (claim.amountFlop.isBlank()) {
+                                "Faucet claim processed. Balance updated."
+                            } else {
+                                "Claimed ${Formatters.formatFlop(claim.amountFlop)} FLOP. Balance updated."
+                            },
+                        severity = BannerSeverity.Success,
+                        action = { FlTextButton(text = "Dismiss", onClick = onDismissClaim) },
+                    )
+                }
+            is ClaimUi.Failed ->
+                item(key = "claim-failed", contentType = "banner") {
+                    InlineBanner(
+                        text = claim.message,
+                        severity = BannerSeverity.Error,
+                        action = { FlTextButton(text = "Retry", onClick = onClaim) },
+                    )
+                }
         }
         if (state.offline) {
             item(key = "offline-banner", contentType = "banner") {
@@ -230,11 +236,12 @@ private fun FaucetCard(
     onOpenFaucet: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-            .padding(16.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+                .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -256,8 +263,9 @@ private fun FaucetCard(
         val faucet = state.faucet
         if (faucet != null) {
             Text(
-                text = "Daily cap: ${Formatters.formatFlop(faucet.dailyCapUsedFlop)} / " +
-                    "${Formatters.formatFlop(faucet.dailyCapLimitFlop)} FLOP",
+                text =
+                    "Daily cap: ${Formatters.formatFlop(faucet.dailyCapUsedFlop)} / " +
+                        "${Formatters.formatFlop(faucet.dailyCapLimitFlop)} FLOP",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -268,8 +276,9 @@ private fun FaucetCard(
             )
         } else {
             Text(
-                text = "Testnet FLOP from the official faucet: spend at least 0.5 FLOP on real " +
-                    "inference to unlock 10 FLOP refills (10 FLOP per 24 hours).",
+                text =
+                    "Testnet FLOP from the official faucet: spend at least 0.5 FLOP on real " +
+                        "inference to unlock 10 FLOP refills (10 FLOP per 24 hours).",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -299,12 +308,13 @@ private fun AccountCard(
     onCopy: (String) -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-            .clickable(onClick = onOpen)
-            .padding(16.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+                .clickable(onClick = onOpen)
+                .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -356,7 +366,11 @@ private fun AccountCard(
 }
 
 @Composable
-private fun BalanceCell(label: String, value: String, modifier: Modifier = Modifier) {
+private fun BalanceCell(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             text = label,

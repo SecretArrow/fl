@@ -47,7 +47,6 @@ import kotlinx.coroutines.flow.flow
  * They never touch the network, the Android Keystore, or FlCore JNI.
  */
 class FakeFlCoreBridge : FlCoreBridge {
-
     var versionResult: CoreVersion = testCoreVersion()
     var generateMnemonicResult: String = TEST_MNEMONIC_12
     var verifyMnemonicResult: Boolean = true
@@ -135,7 +134,10 @@ class FakeFlCoreBridge : FlCoreBridge {
         return leaderboardResult
     }
 
-    override suspend fun aiChat(config: AiProviderConfig, messages: List<AiMessage>): AiChatResult {
+    override suspend fun aiChat(
+        config: AiProviderConfig,
+        messages: List<AiMessage>,
+    ): AiChatResult {
         aiChatCalls += config to messages
         aiChatError?.let { throw it }
         return aiChatResult
@@ -152,13 +154,20 @@ class FakeFlCoreBridge : FlCoreBridge {
         return didResult
     }
 
-    override suspend fun didSign(secretHex: String, message: String): String = "test-signature"
+    override suspend fun didSign(
+        secretHex: String,
+        message: String,
+    ): String = "test-signature"
 
-    override suspend fun technocoreSignedUrl(secretHex: String, room: String, nick: String, text: String): String = "https://chat.flop.network/$room"
+    override suspend fun technocoreSignedUrl(
+        secretHex: String,
+        room: String,
+        nick: String,
+        text: String,
+    ): String = "https://chat.flop.network/$room"
 }
 
 class FakeWalletRepository : WalletRepository {
-
     val accountsFlow = MutableStateFlow<List<WalletAccount>>(emptyList())
     val activeIdFlow = MutableStateFlow<String?>(null)
     val seeds = mutableMapOf<String, String>()
@@ -169,9 +178,10 @@ class FakeWalletRepository : WalletRepository {
     override val accounts: Flow<List<WalletAccount>>
         get() = if (failAccounts) flow { throw IllegalStateException("datastore broken") } else accountsFlow
 
-    override val activeAccount: Flow<WalletAccount?> = combine(accounts, activeIdFlow) { accounts, activeId ->
-        accounts.firstOrNull { it.id == activeId } ?: accounts.firstOrNull()
-    }
+    override val activeAccount: Flow<WalletAccount?> =
+        combine(accounts, activeIdFlow) { accounts, activeId ->
+            accounts.firstOrNull { it.id == activeId } ?: accounts.firstOrNull()
+        }
 
     var nextAccountIndex: Int = 0
     var createWalletError: Throwable? = null
@@ -187,13 +197,19 @@ class FakeWalletRepository : WalletRepository {
     val refreshBalanceCalls = mutableListOf<String>()
     val didCalls = mutableListOf<Unit>()
 
-    override suspend fun createWallet(name: String, words: Int): WalletAccount {
+    override suspend fun createWallet(
+        name: String,
+        words: Int,
+    ): WalletAccount {
         createWalletCalls += name to words
         createWalletError?.let { throw it }
         return addAccount(name)
     }
 
-    override suspend fun importWallet(name: String, mnemonic: String): WalletAccount {
+    override suspend fun importWallet(
+        name: String,
+        mnemonic: String,
+    ): WalletAccount {
         importWalletCalls += name to mnemonic
         importWalletError?.let { throw it }
         return addAccount(name)
@@ -219,8 +235,9 @@ class FakeWalletRepository : WalletRepository {
     override suspend fun refreshBalance(id: String): WalletAccount {
         refreshBalanceCalls += id
         refreshBalanceError?.let { throw it }
-        val account = accountsFlow.value.firstOrNull { it.id == id }
-            ?: throw FlCoreException("Account not found")
+        val account =
+            accountsFlow.value.firstOrNull { it.id == id }
+                ?: throw FlCoreException("Account not found")
         val updated = account.copy(balance = testBalance(address = account.address))
         accountsFlow.value = accountsFlow.value.map { if (it.id == id) updated else it }
         return updated
@@ -234,7 +251,7 @@ class FakeWalletRepository : WalletRepository {
     }
 
     private fun addAccount(name: String): WalletAccount {
-        val account = testAccount(id = "account-${nextAccountIndex++}", name = name.ifBlank { "Account ${nextAccountIndex}" })
+        val account = testAccount(id = "account-${nextAccountIndex++}", name = name.ifBlank { "Account $nextAccountIndex" })
         accountsFlow.value = accountsFlow.value + account
         seeds[account.id] = TEST_MNEMONIC_12
         activeIdFlow.value = account.id
@@ -243,7 +260,6 @@ class FakeWalletRepository : WalletRepository {
 }
 
 class FakeAirdropRepository : AirdropRepository {
-
     val tasksFlow = MutableStateFlow<List<AirdropTask>>(emptyList())
     val progressFlow = MutableStateFlow<Map<String, TaskState>>(emptyMap())
 
@@ -262,21 +278,24 @@ class FakeAirdropRepository : AirdropRepository {
 
     val setDoneCalls = mutableListOf<Pair<String, Boolean>>()
 
-    override suspend fun setDone(taskId: String, done: Boolean) {
+    override suspend fun setDone(
+        taskId: String,
+        done: Boolean,
+    ) {
         setDoneCalls += taskId to done
         setDoneGate?.await()
-        progressFlow.value = if (done) {
-            progressFlow.value + (taskId to TaskState(taskId = taskId, done = true, doneAtEpochMs = 0L))
-        } else {
-            progressFlow.value - taskId
-        }
+        progressFlow.value =
+            if (done) {
+                progressFlow.value + (taskId to TaskState(taskId = taskId, done = true, doneAtEpochMs = 0L))
+            } else {
+                progressFlow.value - taskId
+            }
     }
 
     override suspend fun doneCount(): Int = progressFlow.value.values.count { it.done }
 }
 
 class FakeStatsRepository : StatsRepository {
-
     val cachedFlow = MutableStateFlow<NetworkStats?>(null)
     val leaderboardFlow = MutableStateFlow<List<MinerInfo>>(emptyList())
 
@@ -296,7 +315,6 @@ class FakeStatsRepository : StatsRepository {
 }
 
 class FakeSettingsRepository : SettingsRepository {
-
     val settingsFlow = MutableStateFlow(AppSettings())
 
     /** When set, [settings] throws instead of emitting (defensive-code tests). */
@@ -320,7 +338,6 @@ class FakeSettingsRepository : SettingsRepository {
 }
 
 class FakeAiRepository : AiRepository {
-
     val configsFlow = MutableStateFlow<List<AiProviderConfig>>(emptyList())
     val activeConfigFlow = MutableStateFlow<AiProviderConfig?>(null)
     val sessionsFlow = MutableStateFlow<List<ChatSession>>(emptyList())
@@ -376,16 +393,22 @@ class FakeAiRepository : AiRepository {
         sessionsFlow.value = sessionsFlow.value.filterNot { it.id == id }
     }
 
-    override suspend fun send(sessionId: String, userMessage: String): ChatSession {
+    override suspend fun send(
+        sessionId: String,
+        userMessage: String,
+    ): ChatSession {
         sendCalls += sessionId to userMessage
         sendError?.let { throw it }
-        val session = sessionsFlow.value.firstOrNull { it.id == sessionId }
-            ?: throw IllegalStateException("Chat session not found")
-        val updated = session.copy(
-            messages = session.messages +
-                AiMessage(role = AiRole.User, content = userMessage) +
-                AiMessage(role = AiRole.Assistant, content = "test answer"),
-        )
+        val session =
+            sessionsFlow.value.firstOrNull { it.id == sessionId }
+                ?: throw IllegalStateException("Chat session not found")
+        val updated =
+            session.copy(
+                messages =
+                    session.messages +
+                        AiMessage(role = AiRole.User, content = userMessage) +
+                        AiMessage(role = AiRole.Assistant, content = "test answer"),
+            )
         sessionsFlow.value = sessionsFlow.value.map { if (it.id == sessionId) updated else it }
         return updated
     }
@@ -397,7 +420,6 @@ class FakeAiRepository : AiRepository {
 }
 
 class FakeNotifier : Notifier {
-
     var channelsEnsured: Boolean = false
     var notificationsEnabled: Boolean = true
     var cancelAllCount: Int = 0
@@ -412,7 +434,10 @@ class FakeNotifier : Notifier {
 
     override fun areNotificationsEnabled(): Boolean = notificationsEnabled
 
-    override fun postDailyReminder(enabled: Boolean, hour: Int) {
+    override fun postDailyReminder(
+        enabled: Boolean,
+        hour: Int,
+    ) {
         dailyReminders += enabled to hour
     }
 
@@ -420,7 +445,10 @@ class FakeNotifier : Notifier {
         faucetReadyCalls += enabled
     }
 
-    override fun postSnapshotAlert(enabled: Boolean, daysLeft: Long) {
+    override fun postSnapshotAlert(
+        enabled: Boolean,
+        daysLeft: Long,
+    ) {
         snapshotAlerts += enabled to daysLeft
     }
 
@@ -434,11 +462,11 @@ class FakeNotifier : Notifier {
  * are stable). Mirrors the KeystoreVault blob contract without the Android Keystore.
  */
 class FakeCryptoVault : CryptoVault {
-
-    private val key = SecretKeySpec(
-        MessageDigest.getInstance("SHA-256").digest("fl-test-vault-key".toByteArray(Charsets.UTF_8)),
-        "AES",
-    )
+    private val key =
+        SecretKeySpec(
+            MessageDigest.getInstance("SHA-256").digest("fl-test-vault-key".toByteArray(Charsets.UTF_8)),
+            "AES",
+        )
 
     override fun encrypt(plain: ByteArray): ByteArray {
         val cipher = Cipher.getInstance(TRANSFORMATION)
@@ -461,7 +489,6 @@ class FakeCryptoVault : CryptoVault {
 }
 
 class RecordingNav : com.secretarrow.fl.nav.Nav {
-
     val opened = mutableListOf<String>()
     val openedExternalUrls = mutableListOf<String>()
 
@@ -514,14 +541,15 @@ const val TEST_MNEMONIC_12 = "legal winner thank year wave sausage worth useful 
 const val TEST_ADDRESS = "5GrwmaFNkTzQ2AbCdEfGh"
 const val DAY_MS = 86_400_000L
 
-fun testCoreVersion() = CoreVersion(
-    version = "0.1.0-test",
-    network = "flop_testnet",
-    chain = "FLOP Testnet",
-    ss58Format = 42,
-    tokenSymbol = "FLOP",
-    tokenDecimals = 18,
-)
+fun testCoreVersion() =
+    CoreVersion(
+        version = "0.1.0-test",
+        network = "flop_testnet",
+        chain = "FLOP Testnet",
+        ss58Format = 42,
+        tokenSymbol = "FLOP",
+        tokenDecimals = 18,
+    )
 
 fun testBalance(
     address: String = TEST_ADDRESS,
@@ -566,16 +594,17 @@ fun testNetworkStats(
     gpuProviders = 12,
 )
 
-fun testMinerInfo(name: String = "miner-1") = MinerInfo(
-    name = name,
-    operator = "operator-$name",
-    address = TEST_ADDRESS,
-    model = "H100e",
-    ready = true,
-    inProgress = 2,
-    latencyMs = 42,
-    minEscrowFlop = "100",
-)
+fun testMinerInfo(name: String = "miner-1") =
+    MinerInfo(
+        name = name,
+        operator = "operator-$name",
+        address = TEST_ADDRESS,
+        model = "H100e",
+        ready = true,
+        inProgress = 2,
+        latencyMs = 42,
+        minEscrowFlop = "100",
+    )
 
 fun testAccount(
     id: String = "account-1",
@@ -602,8 +631,10 @@ fun testTask(
     difficulty = difficulty,
 )
 
-fun testTaskState(taskId: String, done: Boolean = true) =
-    TaskState(taskId = taskId, done = done, doneAtEpochMs = if (done) 0L else null)
+fun testTaskState(
+    taskId: String,
+    done: Boolean = true,
+) = TaskState(taskId = taskId, done = done, doneAtEpochMs = if (done) 0L else null)
 
 fun testAiProviderConfig(
     id: String = "config-1",

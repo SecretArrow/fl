@@ -38,12 +38,13 @@ android {
             variant.outputs.forEach { output ->
                 val abi = output.filters.firstOrNull { it.filterType == OutputFile.ABI }?.identifier
                 if (abi != null) {
-                    val offset = when (abi) {
-                        "armeabi-v7a" -> 10_000
-                        "x86" -> 20_000
-                        "x86_64" -> 30_000
-                        else -> 0 // arm64-v8a
-                    }.toInt()
+                    val offset =
+                        when (abi) {
+                            "armeabi-v7a" -> 10_000
+                            "x86" -> 20_000
+                            "x86_64" -> 30_000
+                            else -> 0 // arm64-v8a
+                        }.toInt()
                     output.versionCode.set((defaultConfig.versionCode ?: 1) + offset)
                 }
             }

@@ -22,35 +22,37 @@ import kotlinx.serialization.json.Json
  * locations in sync.
  */
 @Singleton
-class SettingsRepositoryImpl @Inject constructor(
-    private val dataStore: DataStore<Preferences>,
-) : SettingsRepository {
+class SettingsRepositoryImpl
+    @Inject
+    constructor(
+        private val dataStore: DataStore<Preferences>,
+    ) : SettingsRepository {
+        override val settings: Flow<AppSettings> =
+            dataStore.data.map { prefs ->
+                stored(prefs).copy(activeAiConfigId = prefs[AiRepoKeys.ACTIVE_CONFIG])
+            }
 
-    override val settings: Flow<AppSettings> = dataStore.data.map { prefs ->
-        stored(prefs).copy(activeAiConfigId = prefs[AiRepoKeys.ACTIVE_CONFIG])
-    }
-
-    override suspend fun update(transform: (AppSettings) -> AppSettings) {
-        dataStore.edit { prefs ->
-            val current = stored(prefs).copy(activeAiConfigId = prefs[AiRepoKeys.ACTIVE_CONFIG])
-            val newSettings = transform(current)
-            prefs[KEY_SETTINGS] = json.encodeToString(newSettings)
-            val activeId = newSettings.activeAiConfigId
-            if (activeId == null) {
-                prefs.remove(AiRepoKeys.ACTIVE_CONFIG)
-            } else {
-                prefs[AiRepoKeys.ACTIVE_CONFIG] = activeId
+        override suspend fun update(transform: (AppSettings) -> AppSettings) {
+            dataStore.edit { prefs ->
+                val current = stored(prefs).copy(activeAiConfigId = prefs[AiRepoKeys.ACTIVE_CONFIG])
+                val newSettings = transform(current)
+                prefs[KEY_SETTINGS] = json.encodeToString(newSettings)
+                val activeId = newSettings.activeAiConfigId
+                if (activeId == null) {
+                    prefs.remove(AiRepoKeys.ACTIVE_CONFIG)
+                } else {
+                    prefs[AiRepoKeys.ACTIVE_CONFIG] = activeId
+                }
             }
         }
-    }
 
-    private fun stored(prefs: Preferences): AppSettings =
-        prefs[KEY_SETTINGS]?.let { raw ->
-            runCatching { json.decodeFromString<AppSettings>(raw) }.getOrNull()
-        } ?: AppSettings()
+        private fun stored(prefs: Preferences): AppSettings =
+            prefs[KEY_SETTINGS]?.let { raw ->
+                runCatching { json.decodeFromString<AppSettings>(raw) }.getOrNull()
+            } ?: AppSettings()
 
-    companion object {
-        private val KEY_SETTINGS = stringPreferencesKey("app_settings")
-        private val json = Json { ignoreUnknownKeys = true }
+        companion object {
+            private val KEY_SETTINGS = stringPreferencesKey("app_settings")
+            private val json = Json { ignoreUnknownKeys = true }
+        }
     }
-}

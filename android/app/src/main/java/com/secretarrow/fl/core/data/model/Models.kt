@@ -173,7 +173,14 @@ data class AiProviderConfig(
     val temperature: Double = 0.4,
     val maxTokens: Long = 2048,
 ) {
-    val displayBaseUrl: String get() = if (type == AiProviderType.OpenRouter) "openrouter.ai/api/v1" else if (type == AiProviderType.NvidiaNim) "integrate.api.nvidia.com/v1" else baseUrl
+    val displayBaseUrl: String get() =
+        if (type == AiProviderType.OpenRouter) {
+            "openrouter.ai/api/v1"
+        } else if (type == AiProviderType.NvidiaNim) {
+            "integrate.api.nvidia.com/v1"
+        } else {
+            baseUrl
+        }
 }
 
 @Serializable

@@ -9,7 +9,6 @@ import java.time.Instant
  * of throwing.
  */
 object Formatters {
-
     /**
      * Airdrop snapshot target: 2027-02-28T00:00Z ("~late Feb 2027", genesis Q1 2027).
      * Stable UTC constant so the countdown never shifts with the device time zone.
@@ -48,13 +47,17 @@ object Formatters {
         val sign = if (plain.startsWith("-")) "-" else ""
         val unsigned = if (sign.isEmpty()) plain else plain.substring(1)
         val (intPart, fracPart) = unsigned.split(".").let { it[0] to it.getOrElse(1) { "" } }
-        val grouped = intPart.reversed().chunked(3).joinToString(",").reversed()
+        val grouped =
+            intPart
+                .reversed()
+                .chunked(3)
+                .joinToString(",")
+                .reversed()
         return if (fracPart.isEmpty()) sign + grouped else "$sign$grouped.$fracPart"
     }
 
     /** "5CcDr5…ttgXtw": keeps six characters on each side of an SS58 address. */
-    fun shortenAddress(address: String): String =
-        if (address.length <= 13) address else "${address.take(6)}…${address.takeLast(6)}"
+    fun shortenAddress(address: String): String = if (address.length <= 13) address else "${address.take(6)}…${address.takeLast(6)}"
 
     private const val DAY_MS = 86_400_000L
 }

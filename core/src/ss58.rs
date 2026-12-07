@@ -25,7 +25,14 @@ const SS58_PRE: &[u8] = b"SS58PRE";
 /// two-byte encoding of the low 14 bits for them.
 pub fn ss58_encode(public: &[u8; 32], format: u16) -> String {
     let mut body = Vec::with_capacity(2 + 32);
-    body.extend_from_slice(&format_prefix(format));
+    let prefix = format_prefix(format);
+    if format < 64 {
+        // One-byte prefix form (formats 0..=63) — e.g. format 42 body is
+        // `[42] ++ pubkey`, NOT `[42, 0] ++ pubkey`.
+        body.push(prefix[0]);
+    } else {
+        body.extend_from_slice(&prefix);
+    }
     body.extend_from_slice(public);
     let checksum = ss58_checksum(&body);
     body.extend_from_slice(&checksum);

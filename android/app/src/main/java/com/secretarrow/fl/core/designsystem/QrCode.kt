@@ -25,19 +25,21 @@ fun QrCode(
     lightColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.surface,
     sizeDp: Int = 180,
 ) {
-    val bits = remember(data) {
-        QRCodeWriter().encode(
-            data,
-            BarcodeFormat.QR_CODE,
-            33,
-            33,
-            mapOf(EncodeHintType.MARGIN to 1),
-        )
-    }
+    val bits =
+        remember(data) {
+            QRCodeWriter().encode(
+                data,
+                BarcodeFormat.QR_CODE,
+                33,
+                33,
+                mapOf(EncodeHintType.MARGIN to 1),
+            )
+        }
     Box(
-        modifier = modifier
-            .size(sizeDp.dp)
-            .background(lightColor, RoundedCornerShape(16.dp)),
+        modifier =
+            modifier
+                .size(sizeDp.dp)
+                .background(lightColor, RoundedCornerShape(16.dp)),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(
@@ -52,7 +54,9 @@ fun QrCode(
                         drawRect(
                             color = darkColor,
                             topLeft = Offset(x * cell, y * cell),
-                            size = androidx.compose.ui.geometry.Size(cell + 0.5f, cell + 0.5f),
+                            size =
+                                androidx.compose.ui.geometry
+                                    .Size(cell + 0.5f, cell + 0.5f),
                         )
                     }
                 }

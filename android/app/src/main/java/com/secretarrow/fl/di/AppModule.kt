@@ -27,10 +27,11 @@ private const val DATASTORE_NAME = "fl_settings"
 @Module
 @InstallIn(SingletonComponent::class)
 object DataStoreModule {
-
     @Provides
     @Singleton
-    fun provideDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+    fun provideDataStore(
+        @ApplicationContext context: Context,
+    ): DataStore<Preferences> =
         androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
             produceFile = { context.preferencesDataStoreFile(DATASTORE_NAME) },
         )
@@ -39,7 +40,6 @@ object DataStoreModule {
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class BindsModule {
-
     @Binds
     @Singleton
     abstract fun bindFlCoreBridge(impl: RustFlCoreBridge): FlCoreBridge

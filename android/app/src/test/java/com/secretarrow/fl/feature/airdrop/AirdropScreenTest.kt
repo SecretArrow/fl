@@ -5,19 +5,18 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.secretarrow.fl.core.data.repo.AirdropRepository
+import com.secretarrow.fl.core.crypto.CryptoVault
+import com.secretarrow.fl.core.data.model.TaskState
 import com.secretarrow.fl.core.data.repo.AiRepository
 import com.secretarrow.fl.core.data.repo.SettingsRepository
 import com.secretarrow.fl.core.data.repo.StatsRepository
 import com.secretarrow.fl.core.data.repo.WalletRepository
-import com.secretarrow.fl.core.crypto.CryptoVault
-import com.secretarrow.fl.core.data.model.TaskState
 import com.secretarrow.fl.core.designsystem.FlTheme
 import com.secretarrow.fl.core.notifications.Notifier
 import com.secretarrow.fl.core.rust.FlCoreBridge
 import com.secretarrow.fl.di.BindsModule
-import com.secretarrow.fl.testing.FakeAirdropRepository
 import com.secretarrow.fl.testing.FakeAiRepository
+import com.secretarrow.fl.testing.FakeAirdropRepository
 import com.secretarrow.fl.testing.FakeCryptoVault
 import com.secretarrow.fl.testing.FakeFlCoreBridge
 import com.secretarrow.fl.testing.FakeNotifier
@@ -49,7 +48,6 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = dagger.hilt.android.testing.HiltTestApplication::class, sdk = [36])
 class AirdropScreenTest {
-
     @get:Rule(order = 0)
     val hiltRule = HiltAndroidRule(this)
 
@@ -93,10 +91,11 @@ class AirdropScreenTest {
     @Before
     fun setUp() {
         hiltRule.inject()
-        airdropRepo.tasksFlow.value = listOf(
-            testTask(id = "buat-dompet", title = "Buat dompet khusus untuk FLOP testnet"),
-            testTask(id = "klaim-faucet", title = "Klaim FLOP testnet pertama Anda dari faucet"),
-        )
+        airdropRepo.tasksFlow.value =
+            listOf(
+                testTask(id = "buat-dompet", title = "Buat dompet khusus untuk FLOP testnet"),
+                testTask(id = "klaim-faucet", title = "Klaim FLOP testnet pertama Anda dari faucet"),
+            )
         airdropRepo.progressFlow.value = mapOf("buat-dompet" to TaskState(taskId = "buat-dompet", done = true))
     }
 
@@ -125,7 +124,8 @@ class AirdropScreenTest {
         composeRule.setContent { FlTheme { AirdropScreen(nav) } }
 
         waitForText("Create a testnet wallet to start completing tasks.")
-        composeRule.onNodeWithText("Create a testnet wallet to start completing tasks.", substring = true)
+        composeRule
+            .onNodeWithText("Create a testnet wallet to start completing tasks.", substring = true)
             .assertIsDisplayed()
         composeRule.onNodeWithText("Create wallet").assertIsDisplayed()
     }

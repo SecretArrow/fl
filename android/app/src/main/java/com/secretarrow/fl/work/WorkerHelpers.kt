@@ -12,7 +12,10 @@ internal const val SNAPSHOT_ALERT_WINDOW_DAYS = 30L
  * Posts the "snapshot approaching" alert when the window is near. Uses the
  * stable notification id so repeated posts replace (never stack) the alert.
  */
-internal suspend fun maybePostSnapshotAlert(settingsRepo: SettingsRepository, notifier: Notifier) {
+internal suspend fun maybePostSnapshotAlert(
+    settingsRepo: SettingsRepository,
+    notifier: Notifier,
+) {
     val prefs = runCatching { settingsRepo.settings.first().notifications }.getOrNull() ?: return
     if (!prefs.snapshotAlertsEnabled) return
     val daysLeft = Formatters.daysUntil(Formatters.snapshotTargetEpochMs)

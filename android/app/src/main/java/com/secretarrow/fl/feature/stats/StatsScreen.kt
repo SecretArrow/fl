@@ -54,17 +54,19 @@ fun StatsScreen(nav: Nav) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
     ) {
         val stats = state.stats
         when {
             stats == null && state.loading -> LoadingState(label = "Loading network stats…")
-            stats == null -> ErrorState(
-                message = state.error ?: "Network stats are unavailable.",
-                onRetry = viewModel::refresh,
-            )
+            stats == null ->
+                ErrorState(
+                    message = state.error ?: "Network stats are unavailable.",
+                    onRetry = viewModel::refresh,
+                )
             else -> {
                 SectionHeader(
                     title = "Network stats",
@@ -108,24 +110,25 @@ fun StatsScreen(nav: Nav) {
     }
 }
 
-private fun updatedLabel(stats: NetworkStats): String =
-    stats.updatedAt?.let { "Updated $it" } ?: "Bundled snapshot (offline)"
+private fun updatedLabel(stats: NetworkStats): String = stats.updatedAt?.let { "Updated $it" } ?: "Bundled snapshot (offline)"
 
 @Composable
 private fun StatGrid(stats: NetworkStats) {
-    val cards = buildList {
-        add(StatTile("Head block", formatLong(stats.headBlock), Icons.Default.Storage))
-        add(StatTile("Ready miners", formatLong(stats.readyMiners.toLong()), Icons.Default.Verified))
-        add(StatTile("Fee multiplier", "×" + formatDouble(stats.feeMultiplier), Icons.Default.Speed))
-        add(StatTile("Min escrow", stats.minEscrowFlop + " FLOP", Icons.Default.Bolt))
-        stats.gpusH100e?.let { add(StatTile("GPUs (H100e)", formatDouble(it), Icons.Default.Memory)) }
-        stats.gpuProviders?.let { add(StatTile("GPU providers", formatLong(it.toLong()), Icons.Default.Lan)) }
-    }
+    val cards =
+        buildList {
+            add(StatTile("Head block", formatLong(stats.headBlock), Icons.Default.Storage))
+            add(StatTile("Ready miners", formatLong(stats.readyMiners.toLong()), Icons.Default.Verified))
+            add(StatTile("Fee multiplier", "×" + formatDouble(stats.feeMultiplier), Icons.Default.Speed))
+            add(StatTile("Min escrow", stats.minEscrowFlop + " FLOP", Icons.Default.Bolt))
+            stats.gpusH100e?.let { add(StatTile("GPUs (H100e)", formatDouble(it), Icons.Default.Memory)) }
+            stats.gpuProviders?.let { add(StatTile("GPU providers", formatLong(it.toLong()), Icons.Default.Lan)) }
+        }
     cards.chunked(2).forEach { rowCards ->
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             rowCards.forEach { tile ->
@@ -138,17 +141,22 @@ private fun StatGrid(stats: NetworkStats) {
     }
 }
 
-private data class StatTile(val label: String, val value: String, val icon: ImageVector)
+private data class StatTile(
+    val label: String,
+    val value: String,
+    val icon: ImageVector,
+)
 
 @Composable
 private fun MinerRow(miner: MinerInfo) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
-            .padding(12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
+                .padding(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -187,19 +195,21 @@ private fun MinerRow(miner: MinerInfo) {
 
 @Composable
 private fun ReadyChip(ready: Boolean) {
-    val bg = if (ready) {
-        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f)
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
+    val bg =
+        if (ready) {
+            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        }
     val fg = if (ready) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
     Text(
         if (ready) "Ready" else "Busy",
         style = MaterialTheme.typography.labelSmall,
         color = fg,
-        modifier = Modifier
-            .background(bg, RoundedCornerShape(8.dp))
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+        modifier =
+            Modifier
+                .background(bg, RoundedCornerShape(8.dp))
+                .padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }
 

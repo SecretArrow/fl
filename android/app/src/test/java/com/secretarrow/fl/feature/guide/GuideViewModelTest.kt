@@ -25,7 +25,6 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class GuideViewModelTest {
-
     @OptIn(ExperimentalCoroutinesApi::class)
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule(UnconfinedTestDispatcher())
@@ -33,35 +32,38 @@ class GuideViewModelTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun `loading the bundled guide succeeds`() = runTest {
-        val vm = GuideViewModel(context)
+    fun `loading the bundled guide succeeds`() =
+        runTest {
+            val vm = GuideViewModel(context)
 
-        val state = vm.uiState.first { !it.loading }
+            val state = vm.uiState.first { !it.loading }
 
-        assertNull(state.error)
-        assertNotNull(state.guide)
-        assertEquals("2026-12-07", state.guide?.updatedAt)
-    }
-
-    @Test
-    fun `the bundled guide has five sections with content`() = runTest {
-        val vm = GuideViewModel(context)
-
-        val state = vm.uiState.first { !it.loading }
-
-        assertEquals(5, state.guide?.sections?.size)
-        assertTrue(state.guide?.sections?.all { it.steps.isNotEmpty() } == true)
-    }
+            assertNull(state.error)
+            assertNotNull(state.guide)
+            assertEquals("2026-12-07", state.guide?.updatedAt)
+        }
 
     @Test
-    fun `retry reloads the guide`() = runTest {
-        val vm = GuideViewModel(context)
-        vm.uiState.first { !it.loading }
+    fun `the bundled guide has five sections with content`() =
+        runTest {
+            val vm = GuideViewModel(context)
 
-        vm.retry()
-        val state = vm.uiState.first { !it.loading }
+            val state = vm.uiState.first { !it.loading }
 
-        assertEquals("2026-12-07", state.guide?.updatedAt)
-        assertNull(state.error)
-    }
+            assertEquals(5, state.guide?.sections?.size)
+            assertTrue(state.guide?.sections?.all { it.steps.isNotEmpty() } == true)
+        }
+
+    @Test
+    fun `retry reloads the guide`() =
+        runTest {
+            val vm = GuideViewModel(context)
+            vm.uiState.first { !it.loading }
+
+            vm.retry()
+            val state = vm.uiState.first { !it.loading }
+
+            assertEquals("2026-12-07", state.guide?.updatedAt)
+            assertNull(state.error)
+        }
 }

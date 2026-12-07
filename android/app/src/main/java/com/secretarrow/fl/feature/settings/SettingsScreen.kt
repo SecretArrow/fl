@@ -74,18 +74,19 @@ fun SettingsScreen(nav: Nav) {
     var formVisible by remember { mutableStateOf(false) }
     var editingConfig by remember { mutableStateOf<AiProviderConfig?>(null) }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        notifGranted = granted
-        if (granted) {
-            pendingNotifAction?.invoke()
-            notifDeniedNote = false
-        } else {
-            notifDeniedNote = true
+    val permissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission(),
+        ) { granted ->
+            notifGranted = granted
+            if (granted) {
+                pendingNotifAction?.invoke()
+                notifDeniedNote = false
+            } else {
+                notifDeniedNote = true
+            }
+            pendingNotifAction = null
         }
-        pendingNotifAction = null
-    }
 
     fun requireNotifPermission(action: () -> Unit) {
         if (notifGranted || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
@@ -98,10 +99,11 @@ fun SettingsScreen(nav: Nav) {
 
     // imePadding BEFORE verticalScroll so focused fields stay above the keyboard.
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-            .verticalScroll(rememberScrollState()),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState()),
     ) {
         Text(
             "Settings",
@@ -177,11 +179,12 @@ fun SettingsScreen(nav: Nav) {
         SectionHeader(title = "Notifications", subtitle = "Daily airdrop reminders and network alerts")
         if (!notifGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             InlineBanner(
-                text = if (notifDeniedNote) {
-                    "Notification permission was denied. Enable it in system settings to receive reminders."
-                } else {
-                    "Notification permission is required for reminders."
-                },
+                text =
+                    if (notifDeniedNote) {
+                        "Notification permission was denied. Enable it in system settings to receive reminders."
+                    } else {
+                        "Notification permission is required for reminders."
+                    },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 severity = BannerSeverity.Warning,
             )
@@ -290,9 +293,10 @@ private fun ToggleRow(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -317,25 +321,26 @@ private fun ProviderCard(
     onDelete: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
-            .border(
-                1.dp,
-                if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                RoundedCornerShape(16.dp),
-            )
-            .padding(12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+                .border(
+                    1.dp,
+                    if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                    RoundedCornerShape(16.dp),
+                ).padding(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 provider.config.type.label(),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                modifier =
+                    Modifier
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
             )
             Text(
                 provider.config.model,
@@ -387,23 +392,25 @@ private fun ProviderForm(
     var maxTokensText by remember(initial?.id) { mutableStateOf((initial?.maxTokens ?: 2048L).toString()) }
     var keyVisible by remember(initial?.id) { mutableStateOf(false) }
 
-    fun buildConfig() = AiProviderConfig(
-        id = initial?.id ?: UUID.randomUUID().toString(),
-        type = type,
-        baseUrl = if (type == AiProviderType.Custom) baseUrl.trim() else defaultBaseUrl(type),
-        apiKey = apiKey.trim(),
-        model = model.trim(),
-        temperature = temperature.toDouble(),
-        maxTokens = maxTokensText.toLongOrNull() ?: 2048L,
-    )
+    fun buildConfig() =
+        AiProviderConfig(
+            id = initial?.id ?: UUID.randomUUID().toString(),
+            type = type,
+            baseUrl = if (type == AiProviderType.Custom) baseUrl.trim() else defaultBaseUrl(type),
+            apiKey = apiKey.trim(),
+            model = model.trim(),
+            temperature = temperature.toDouble(),
+            maxTokens = maxTokensText.toLongOrNull() ?: 2048L,
+        )
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
-            .padding(12.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+                .padding(12.dp),
     ) {
         Text(
             if (initial == null) "Add provider" else "Edit provider",
@@ -495,14 +502,16 @@ private fun hasNotificationPermission(context: Context): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
         PackageManager.PERMISSION_GRANTED
 
-private fun AiProviderType.label(): String = when (this) {
-    AiProviderType.OpenRouter -> "OpenRouter"
-    AiProviderType.NvidiaNim -> "NVIDIA NIM"
-    AiProviderType.Custom -> "Custom"
-}
+private fun AiProviderType.label(): String =
+    when (this) {
+        AiProviderType.OpenRouter -> "OpenRouter"
+        AiProviderType.NvidiaNim -> "NVIDIA NIM"
+        AiProviderType.Custom -> "Custom"
+    }
 
-private fun defaultBaseUrl(type: AiProviderType): String = when (type) {
-    AiProviderType.OpenRouter -> "https://openrouter.ai/api/v1"
-    AiProviderType.NvidiaNim -> "https://integrate.api.nvidia.com/v1"
-    AiProviderType.Custom -> "https://api.openai.com/v1"
-}
+private fun defaultBaseUrl(type: AiProviderType): String =
+    when (type) {
+        AiProviderType.OpenRouter -> "https://openrouter.ai/api/v1"
+        AiProviderType.NvidiaNim -> "https://integrate.api.nvidia.com/v1"
+        AiProviderType.Custom -> "https://api.openai.com/v1"
+    }

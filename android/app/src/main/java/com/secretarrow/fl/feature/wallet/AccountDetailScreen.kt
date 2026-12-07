@@ -63,28 +63,33 @@ private const val EXPLORER_URL = "https://testnet.flopscan.io"
  * and an inline (never-dialog) delete confirmation.
  */
 @Composable
-fun AccountDetailScreen(nav: Nav, accountId: String) {
+fun AccountDetailScreen(
+    nav: Nav,
+    accountId: String,
+) {
     val viewModel: AccountDetailViewModel = hiltViewModel()
     LaunchedEffect(accountId) { viewModel.setAccountId(accountId) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     when (val s = state) {
         AccountDetailUiState.Loading -> LoadingState(label = "Loading account…")
         is AccountDetailUiState.Error -> ErrorState(message = s.message, onRetry = viewModel::retry)
-        AccountDetailUiState.NotFound -> EmptyState(
-            title = "Account not found",
-            body = "This wallet is not on this device anymore. Create a new one or import your recovery phrase.",
-            action = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FlButton(text = "Create wallet", onClick = { nav.openCreateWallet() })
-                    FlTextButton(text = "Import wallet", onClick = { nav.openImportWallet() })
-                }
-            },
-        )
-        is AccountDetailUiState.Content -> AccountDetailContent(
-            state = s,
-            nav = nav,
-            viewModel = viewModel,
-        )
+        AccountDetailUiState.NotFound ->
+            EmptyState(
+                title = "Account not found",
+                body = "This wallet is not on this device anymore. Create a new one or import your recovery phrase.",
+                action = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlButton(text = "Create wallet", onClick = { nav.openCreateWallet() })
+                        FlTextButton(text = "Import wallet", onClick = { nav.openImportWallet() })
+                    }
+                },
+            )
+        is AccountDetailUiState.Content ->
+            AccountDetailContent(
+                state = s,
+                nav = nav,
+                viewModel = viewModel,
+            )
     }
 }
 
@@ -105,11 +110,12 @@ private fun AccountDetailContent(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -150,11 +156,12 @@ private fun AccountDetailContent(
 
         // Identity + QR
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-                .padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+                    .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
@@ -172,7 +179,10 @@ private fun AccountDetailContent(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlTextButton(text = "Copy address", onClick = { copied = true; copyToClipboard(context, account.address) })
+                FlTextButton(text = "Copy address", onClick = {
+                    copied = true
+                    copyToClipboard(context, account.address)
+                })
                 FlTextButton(text = "View on explorer", onClick = { nav.openExternal(EXPLORER_URL) })
             }
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -216,28 +226,30 @@ private fun AccountDetailContent(
         // Recovery phrase (hold to reveal)
         SectionHeader(title = "Recovery phrase", subtitle = "Encrypted on this device")
         InlineBanner(
-            text = "Never share your recovery phrase. The FLOP team will never ask for it. " +
-                "Anyone holding it controls your wallet.",
+            text =
+                "Never share your recovery phrase. The FLOP team will never ask for it. " +
+                    "Anyone holding it controls your wallet.",
             severity = BannerSeverity.Warning,
         )
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(140.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onPress = {
-                            viewModel.onSeedHoldStarted()
-                            try {
-                                awaitRelease()
-                            } finally {
-                                viewModel.onSeedHoldEnded()
-                            }
-                        },
-                    )
-                },
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(140.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onPress = {
+                                viewModel.onSeedHoldStarted()
+                                try {
+                                    awaitRelease()
+                                } finally {
+                                    viewModel.onSeedHoldEnded()
+                                }
+                            },
+                        )
+                    },
             contentAlignment = Alignment.Center,
         ) {
             val seed = state.seed
@@ -279,15 +291,17 @@ private fun AccountDetailContent(
             FlTextButton(text = "Delete account", onClick = viewModel::requestDelete)
         } else {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(16.dp))
-                    .padding(16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(16.dp))
+                        .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = "Delete \"${account.name}\" from this device? On-chain funds stay on the " +
-                        "network, but you can only access them again with the recovery phrase.",
+                    text =
+                        "Delete \"${account.name}\" from this device? On-chain funds stay on the " +
+                            "network, but you can only access them again with the recovery phrase.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                 )
@@ -297,9 +311,10 @@ private fun AccountDetailContent(
                     }
                     OutlinedButton(
                         onClick = viewModel::delete,
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error,
-                        ),
+                        colors =
+                            ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error,
+                            ),
                     ) {
                         Text(text = "Delete permanently")
                     }

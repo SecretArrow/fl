@@ -17,26 +17,28 @@ import java.io.IOException
  * latest stats into the repository cache. [Result.retry] on IO failures.
  */
 @HiltWorker
-class StatsSyncWorker @AssistedInject constructor(
-    @Assisted appContext: Context,
-    @Assisted params: WorkerParameters,
-    walletRepo: WalletRepository,
-    private val statsRepo: StatsRepository,
-    private val notifier: Notifier,
-    private val settingsRepo: SettingsRepository,
-) : CoroutineWorker(appContext, params) {
+class StatsSyncWorker
+    @AssistedInject
+    constructor(
+        @Assisted appContext: Context,
+        @Assisted params: WorkerParameters,
+        walletRepo: WalletRepository,
+        private val statsRepo: StatsRepository,
+        private val notifier: Notifier,
+        private val settingsRepo: SettingsRepository,
+    ) : CoroutineWorker(appContext, params) {
+        override suspend fun doWork(): Result =
+            try {
+                statsRepo.refresh()
+                maybePostSnapshotAlert(settingsRepo, notifier)
+                Result.success()
+            } catch (e: IOException) {
+                Result.retry()
+            } catch (e: Exception) {
+                Result.failure()
+            }
 
-    override suspend fun doWork(): Result = try {
-        statsRepo.refresh()
-        maybePostSnapshotAlert(settingsRepo, notifier)
-        Result.success()
-    } catch (e: IOException) {
-        Result.retry()
-    } catch (e: Exception) {
-        Result.failure()
+        companion object {
+            const val UNIQUE_NAME = "stats_sync"
+        }
     }
-
-    companion object {
-        const val UNIQUE_NAME = "stats_sync"
-    }
-}

@@ -27,9 +27,10 @@ fun FlButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.background(
-            Brush.horizontalGradient(listOf(extra.gradientStart, extra.gradientEnd)),
-        ),
+        modifier =
+            modifier.background(
+                Brush.horizontalGradient(listOf(extra.gradientStart, extra.gradientEnd)),
+            ),
         colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
         contentPadding = contentPadding,
     ) {
@@ -61,4 +62,3 @@ fun FlTextButton(
         Text(text)
     }
 }
-

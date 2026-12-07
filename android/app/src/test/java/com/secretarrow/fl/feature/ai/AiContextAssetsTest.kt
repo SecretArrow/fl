@@ -14,7 +14,6 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class AiContextAssetsTest {
-
     @Test
     fun `loadGuide reads the bundled guide asset`() {
         val guide: GuideContent? = AiContext.loadGuide(ApplicationProvider.getApplicationContext())

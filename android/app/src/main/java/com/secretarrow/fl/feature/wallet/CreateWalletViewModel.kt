@@ -30,78 +30,81 @@ data class CreateWalletUiState(
 )
 
 @HiltViewModel
-class CreateWalletViewModel @Inject constructor(
-    private val walletRepo: WalletRepository,
-) : ViewModel() {
+class CreateWalletViewModel
+    @Inject
+    constructor(
+        private val walletRepo: WalletRepository,
+    ) : ViewModel() {
+        private val state = MutableStateFlow(CreateWalletUiState())
+        val uiState: StateFlow<CreateWalletUiState> = state.asStateFlow()
 
-    private val state = MutableStateFlow(CreateWalletUiState())
-    val uiState: StateFlow<CreateWalletUiState> = state.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            walletRepo.accounts.collect { accounts ->
-                state.update { it.copy(existingCount = accounts.size) }
+        init {
+            viewModelScope.launch {
+                walletRepo.accounts.collect { accounts ->
+                    state.update { it.copy(existingCount = accounts.size) }
+                }
             }
         }
-    }
 
-    /** Chooses the phrase length (12 or 24 words); locked once generated. */
-    fun setWords(words: Int) {
-        if (state.value.account == null && (words == 12 || words == 24)) {
-            state.update { it.copy(words = words) }
-        }
-    }
-
-    fun onNameChange(name: String) {
-        if (state.value.account == null) {
-            state.update { it.copy(name = name) }
-        }
-    }
-
-    /** Generates the phrase, creates the encrypted wallet and enters the backup step. */
-    fun generate() {
-        if (state.value.creating || state.value.account != null) return
-        state.update { it.copy(creating = true, error = null) }
-        viewModelScope.launch {
-            runCatching {
-                val name = state.value.name.trim()
-                    .ifBlank { "Account ${state.value.existingCount + 1}" }
-                walletRepo.createWallet(name, state.value.words)
-            }.onSuccess { account ->
-                state.update {
-                    it.copy(
-                        creating = false,
-                        account = account,
-                        mnemonic = null,
-                        revealed = false,
-                        savedConfirmed = false,
-                    )
-                }
-            }.onFailure { e ->
-                state.update { it.copy(creating = false, error = "Could not create the wallet: ${e.message ?: "unknown error"}.") }
+        /** Chooses the phrase length (12 or 24 words); locked once generated. */
+        fun setWords(words: Int) {
+            if (state.value.account == null && (words == 12 || words == 24)) {
+                state.update { it.copy(words = words) }
             }
         }
-    }
 
-    /** Decrypts and shows the recovery phrase of the freshly created account. */
-    fun reveal() {
-        val account = state.value.account ?: return
-        if (state.value.mnemonic != null) return
-        viewModelScope.launch {
-            runCatching { walletRepo.revealMnemonic(account.id) }
-                .onSuccess { mnemonic -> state.update { it.copy(mnemonic = mnemonic, revealed = true) } }
-                .onFailure { e ->
-                    state.update { it.copy(error = "Could not read the recovery phrase: ${e.message ?: "unknown error"}.") }
+        fun onNameChange(name: String) {
+            if (state.value.account == null) {
+                state.update { it.copy(name = name) }
+            }
+        }
+
+        /** Generates the phrase, creates the encrypted wallet and enters the backup step. */
+        fun generate() {
+            if (state.value.creating || state.value.account != null) return
+            state.update { it.copy(creating = true, error = null) }
+            viewModelScope.launch {
+                runCatching {
+                    val name =
+                        state.value.name
+                            .trim()
+                            .ifBlank { "Account ${state.value.existingCount + 1}" }
+                    walletRepo.createWallet(name, state.value.words)
+                }.onSuccess { account ->
+                    state.update {
+                        it.copy(
+                            creating = false,
+                            account = account,
+                            mnemonic = null,
+                            revealed = false,
+                            savedConfirmed = false,
+                        )
+                    }
+                }.onFailure { e ->
+                    state.update { it.copy(creating = false, error = "Could not create the wallet: ${e.message ?: "unknown error"}.") }
                 }
+            }
+        }
+
+        /** Decrypts and shows the recovery phrase of the freshly created account. */
+        fun reveal() {
+            val account = state.value.account ?: return
+            if (state.value.mnemonic != null) return
+            viewModelScope.launch {
+                runCatching { walletRepo.revealMnemonic(account.id) }
+                    .onSuccess { mnemonic -> state.update { it.copy(mnemonic = mnemonic, revealed = true) } }
+                    .onFailure { e ->
+                        state.update { it.copy(error = "Could not read the recovery phrase: ${e.message ?: "unknown error"}.") }
+                    }
+            }
+        }
+
+        /** "I saved it" acknowledgment; enables the success step. */
+        fun confirmSaved() {
+            if (state.value.mnemonic != null) state.update { it.copy(savedConfirmed = true) }
+        }
+
+        fun dismissError() {
+            state.update { it.copy(error = null) }
         }
     }
-
-    /** "I saved it" acknowledgment; enables the success step. */
-    fun confirmSaved() {
-        if (state.value.mnemonic != null) state.update { it.copy(savedConfirmed = true) }
-    }
-
-    fun dismissError() {
-        state.update { it.copy(error = null) }
-    }
-}

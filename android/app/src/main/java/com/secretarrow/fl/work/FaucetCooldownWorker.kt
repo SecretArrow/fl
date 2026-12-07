@@ -15,21 +15,23 @@ import kotlinx.coroutines.flow.first
  * posts the "faucet ready" notification when faucet reminders are enabled.
  */
 @HiltWorker
-class FaucetCooldownWorker @AssistedInject constructor(
-    @Assisted appContext: Context,
-    @Assisted params: WorkerParameters,
-    private val settingsRepo: SettingsRepository,
-    private val notifier: Notifier,
-) : CoroutineWorker(appContext, params) {
+class FaucetCooldownWorker
+    @AssistedInject
+    constructor(
+        @Assisted appContext: Context,
+        @Assisted params: WorkerParameters,
+        private val settingsRepo: SettingsRepository,
+        private val notifier: Notifier,
+    ) : CoroutineWorker(appContext, params) {
+        override suspend fun doWork(): Result {
+            val prefs =
+                runCatching { settingsRepo.settings.first().notifications }.getOrNull()
+                    ?: return Result.success()
+            notifier.postFaucetReady(prefs.faucetReminderEnabled)
+            return Result.success()
+        }
 
-    override suspend fun doWork(): Result {
-        val prefs = runCatching { settingsRepo.settings.first().notifications }.getOrNull()
-            ?: return Result.success()
-        notifier.postFaucetReady(prefs.faucetReminderEnabled)
-        return Result.success()
+        companion object {
+            const val UNIQUE_NAME = "faucet_cooldown"
+        }
     }
-
-    companion object {
-        const val UNIQUE_NAME = "faucet_cooldown"
-    }
-}

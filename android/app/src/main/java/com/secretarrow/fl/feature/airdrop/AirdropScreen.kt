@@ -49,12 +49,13 @@ fun AirdropScreen(nav: Nav) {
     when (val s = state) {
         AirdropUiState.Loading -> LoadingState(label = "Loading airdrop tasks…")
         is AirdropUiState.Error -> ErrorState(message = s.message, onRetry = viewModel::retry)
-        is AirdropUiState.Content -> AirdropContent(
-            state = s,
-            nav = nav,
-            onFilter = viewModel::setFilter,
-            onToggle = viewModel::toggleTask,
-        )
+        is AirdropUiState.Content ->
+            AirdropContent(
+                state = s,
+                nav = nav,
+                onFilter = viewModel::setFilter,
+                onToggle = viewModel::toggleTask,
+            )
     }
 }
 
@@ -72,11 +73,12 @@ private fun AirdropContent(
     ) {
         item(key = "progress", contentType = "progress") {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-                    .padding(16.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+                        .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
@@ -186,11 +188,12 @@ private fun TaskCard(
     nav: Nav,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-            .padding(14.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+                .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.Top) {
@@ -239,17 +242,19 @@ private fun TaskCard(
 @Composable
 private fun DifficultyBadge(difficulty: TaskDifficulty) {
     val extra = LocalFlExtraColors.current
-    val color = when (difficulty) {
-        TaskDifficulty.Easy -> MaterialTheme.colorScheme.tertiary
-        TaskDifficulty.Medium -> extra.warning
-        TaskDifficulty.Hard -> MaterialTheme.colorScheme.error
-    }
+    val color =
+        when (difficulty) {
+            TaskDifficulty.Easy -> MaterialTheme.colorScheme.tertiary
+            TaskDifficulty.Medium -> extra.warning
+            TaskDifficulty.Hard -> MaterialTheme.colorScheme.error
+        }
     Text(
         text = difficulty.name,
         style = MaterialTheme.typography.labelSmall,
         color = color,
-        modifier = Modifier
-            .background(color.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+        modifier =
+            Modifier
+                .background(color.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
+                .padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }

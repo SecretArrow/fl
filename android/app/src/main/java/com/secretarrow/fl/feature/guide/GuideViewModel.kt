@@ -17,46 +17,49 @@ import kotlinx.serialization.json.Json
 
 /** Loads the bundled airdrop guide (assets/guide.json). */
 @HiltViewModel
-class GuideViewModel @Inject constructor(
-    @ApplicationContext private val context: Context,
-) : ViewModel() {
+class GuideViewModel
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) : ViewModel() {
+        data class UiState(
+            val loading: Boolean = true,
+            val guide: GuideContent? = null,
+            val error: String? = null,
+        )
 
-    data class UiState(
-        val loading: Boolean = true,
-        val guide: GuideContent? = null,
-        val error: String? = null,
-    )
+        private val _uiState = MutableStateFlow(UiState())
+        val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
-    private val _uiState = MutableStateFlow(UiState())
-    val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+        init {
+            load()
+        }
 
-    init {
-        load()
-    }
+        fun retry() = load()
 
-    fun retry() = load()
-
-    private fun load() {
-        viewModelScope.launch {
-            _uiState.value = UiState(loading = true)
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.assets.open(GUIDE_ASSET).bufferedReader().use { reader ->
-                        json.decodeFromString<GuideContent>(reader.readText())
+        private fun load() {
+            viewModelScope.launch {
+                _uiState.value = UiState(loading = true)
+                val result =
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            context.assets.open(GUIDE_ASSET).bufferedReader().use { reader ->
+                                json.decodeFromString<GuideContent>(reader.readText())
+                            }
+                        }
                     }
-                }
+                _uiState.value =
+                    result.fold(
+                        onSuccess = { UiState(loading = false, guide = it) },
+                        onFailure = {
+                            UiState(loading = false, error = "Could not load the guide: ${it.message ?: "unknown error"}")
+                        },
+                    )
             }
-            _uiState.value = result.fold(
-                onSuccess = { UiState(loading = false, guide = it) },
-                onFailure = {
-                    UiState(loading = false, error = "Could not load the guide: ${it.message ?: "unknown error"}")
-                },
-            )
+        }
+
+        private companion object {
+            const val GUIDE_ASSET = "guide.json"
+            val json = Json { ignoreUnknownKeys = true }
         }
     }
-
-    private companion object {
-        const val GUIDE_ASSET = "guide.json"
-        val json = Json { ignoreUnknownKeys = true }
-    }
-}

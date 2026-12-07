@@ -66,11 +66,12 @@ fun HomeScreen(nav: Nav) {
     when (val s = state) {
         HomeUiState.Loading -> LoadingState(label = "Loading your FL dashboard…")
         is HomeUiState.Error -> ErrorState(message = s.message, onRetry = { viewModel.refresh() })
-        is HomeUiState.Content -> HomeContent(
-            state = s,
-            nav = nav,
-            onRefresh = viewModel::refresh,
-        )
+        is HomeUiState.Content ->
+            HomeContent(
+                state = s,
+                nav = nav,
+                onRefresh = viewModel::refresh,
+            )
     }
 }
 
@@ -181,19 +182,21 @@ private fun HeroCard(
 ) {
     val extra = LocalFlExtraColors.current
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        extra.gradientStart.copy(alpha = 0.22f),
-                        extra.gradientEnd.copy(alpha = 0.10f),
-                    ),
-                ),
-                shape = RoundedCornerShape(22.dp),
-            )
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp))
-            .padding(20.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    brush =
+                        Brush.linearGradient(
+                            colors =
+                                listOf(
+                                    extra.gradientStart.copy(alpha = 0.22f),
+                                    extra.gradientEnd.copy(alpha = 0.10f),
+                                ),
+                        ),
+                    shape = RoundedCornerShape(22.dp),
+                ).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp))
+                .padding(20.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -243,11 +246,12 @@ private fun HeroCard(
                 AddressChip(address = account.address, onCopy = onCopyAddress)
                 val balance = account.balance
                 Text(
-                    text = if (balance != null) {
-                        "${Formatters.formatFlop(balance.freeFlop)} FLOP"
-                    } else {
-                        "Balance not synced yet"
-                    },
+                    text =
+                        if (balance != null) {
+                            "${Formatters.formatFlop(balance.freeFlop)} FLOP"
+                        } else {
+                            "Balance not synced yet"
+                        },
                     style = MaterialTheme.typography.headlineLarge.copy(fontFamily = MonoFamily),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -257,15 +261,19 @@ private fun HeroCard(
 }
 
 @Composable
-private fun TasksCard(state: HomeUiState.Content, onOpen: () -> Unit) {
+private fun TasksCard(
+    state: HomeUiState.Content,
+    onOpen: () -> Unit,
+) {
     val fraction = if (state.tasksTotal == 0) 0f else state.tasksDone.toFloat() / state.tasksTotal
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-            .clickable(onClick = onOpen)
-            .padding(16.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+                .clickable(onClick = onOpen)
+                .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -303,11 +311,12 @@ private fun TasksCard(state: HomeUiState.Content, onOpen: () -> Unit) {
 @Composable
 private fun SnapshotCard(state: HomeUiState.Content) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-            .padding(16.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+                .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
@@ -316,8 +325,9 @@ private fun SnapshotCard(state: HomeUiState.Content) {
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            text = "The airdrop snapshot is expected around late February 2027, with genesis in Q1 2027. " +
-                "Finish every task and keep your wallet active before the window closes.",
+            text =
+                "The airdrop snapshot is expected around late February 2027, with genesis in Q1 2027. " +
+                    "Finish every task and keep your wallet active before the window closes.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -335,8 +345,9 @@ private fun SnapshotCard(state: HomeUiState.Content) {
             )
         }
         Text(
-            text = "Countdown: " +
-                Formatters.formatCountdown(Formatters.snapshotTargetEpochMs - Formatters.epochOfNow()),
+            text =
+                "Countdown: " +
+                    Formatters.formatCountdown(Formatters.snapshotTargetEpochMs - Formatters.epochOfNow()),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -344,13 +355,17 @@ private fun SnapshotCard(state: HomeUiState.Content) {
 }
 
 @Composable
-private fun FaucetCard(state: HomeUiState.Content, onOpen: (String) -> Unit) {
+private fun FaucetCard(
+    state: HomeUiState.Content,
+    onOpen: (String) -> Unit,
+) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-            .padding(16.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+                .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -372,8 +387,9 @@ private fun FaucetCard(state: HomeUiState.Content, onOpen: (String) -> Unit) {
         val faucet = state.faucet
         if (faucet != null) {
             Text(
-                text = "Daily cap: ${Formatters.formatFlop(faucet.dailyCapUsedFlop)} / " +
-                    "${Formatters.formatFlop(faucet.dailyCapLimitFlop)} FLOP",
+                text =
+                    "Daily cap: ${Formatters.formatFlop(faucet.dailyCapUsedFlop)} / " +
+                        "${Formatters.formatFlop(faucet.dailyCapLimitFlop)} FLOP",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -389,8 +405,9 @@ private fun FaucetCard(state: HomeUiState.Content, onOpen: (String) -> Unit) {
             )
         } else {
             Text(
-                text = "Testnet FLOP from the official faucet: spend at least 0.5 FLOP on real " +
-                    "inference to unlock 10 FLOP refills (10 FLOP per 24 hours).",
+                text =
+                    "Testnet FLOP from the official faucet: spend at least 0.5 FLOP on real " +
+                        "inference to unlock 10 FLOP refills (10 FLOP per 24 hours).",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -402,9 +419,10 @@ private fun FaucetCard(state: HomeUiState.Content, onOpen: (String) -> Unit) {
     }
 }
 
-private fun formatCooldown(seconds: Long): String = when {
-    seconds >= 86_400L -> "${seconds / 86_400L}d"
-    seconds >= 3_600L -> "${seconds / 3_600L}h"
-    seconds >= 60L -> "${seconds / 60L}m"
-    else -> "${seconds}s"
-}
+private fun formatCooldown(seconds: Long): String =
+    when {
+        seconds >= 86_400L -> "${seconds / 86_400L}d"
+        seconds >= 3_600L -> "${seconds / 3_600L}h"
+        seconds >= 60L -> "${seconds / 60L}m"
+        else -> "${seconds}s"
+    }

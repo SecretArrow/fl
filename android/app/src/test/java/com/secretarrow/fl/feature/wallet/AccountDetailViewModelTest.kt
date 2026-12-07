@@ -17,132 +17,138 @@ import org.junit.Rule
 import org.junit.Test
 
 class AccountDetailViewModelTest {
-
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
     private val walletRepo = FakeWalletRepository()
 
     @Test
-    fun `content shows the account and whether it is active`() = runTest {
-        val a1 = testAccount(id = "acc-1")
-        val a2 = testAccount(id = "acc-2")
-        walletRepo.accountsFlow.value = listOf(a1, a2)
-        walletRepo.activeIdFlow.value = "acc-1"
-        val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-2")))
+    fun `content shows the account and whether it is active`() =
+        runTest {
+            val a1 = testAccount(id = "acc-1")
+            val a2 = testAccount(id = "acc-2")
+            walletRepo.accountsFlow.value = listOf(a1, a2)
+            walletRepo.activeIdFlow.value = "acc-1"
+            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-2")))
 
-        advanceUntilIdle()
-        val state = content(vm)
+            advanceUntilIdle()
+            val state = content(vm)
 
-        assertEquals("acc-2", state.account.id)
-        assertFalse(state.isActive)
-        assertNull(state.error)
-    }
-
-    @Test
-    fun `a missing account resolves to NotFound`() = runTest {
-        walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
-        val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "nope")))
-
-        advanceUntilIdle()
-
-        assertEquals(AccountDetailUiState.NotFound, vm.uiState.first { it !is AccountDetailUiState.Loading })
-    }
+            assertEquals("acc-2", state.account.id)
+            assertFalse(state.isActive)
+            assertNull(state.error)
+        }
 
     @Test
-    fun `setAccountId switches the observed account`() = runTest {
-        val a1 = testAccount(id = "acc-1")
-        val a2 = testAccount(id = "acc-2")
-        walletRepo.accountsFlow.value = listOf(a1, a2)
-        val vm = AccountDetailViewModel(walletRepo, SavedStateHandle())
-        vm.setAccountId("acc-2")
+    fun `a missing account resolves to NotFound`() =
+        runTest {
+            walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
+            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "nope")))
 
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        assertEquals("acc-2", content(vm).account.id)
-    }
+            assertEquals(AccountDetailUiState.NotFound, vm.uiState.first { it !is AccountDetailUiState.Loading })
+        }
 
     @Test
-    fun `refreshBalance success clears the refreshing flag`() = runTest {
-        walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
-        val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
+    fun `setAccountId switches the observed account`() =
+        runTest {
+            val a1 = testAccount(id = "acc-1")
+            val a2 = testAccount(id = "acc-2")
+            walletRepo.accountsFlow.value = listOf(a1, a2)
+            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle())
+            vm.setAccountId("acc-2")
 
-        advanceUntilIdle()
-        vm.refreshBalance()
-        advanceUntilIdle()
-        val state = content(vm)
+            advanceUntilIdle()
 
-        assertFalse(state.refreshing)
-        assertNull(state.error)
-        assertEquals(listOf("acc-1"), walletRepo.refreshBalanceCalls)
-    }
-
-    @Test
-    fun `refreshBalance failure shows the offline error`() = runTest {
-        walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
-        walletRepo.refreshBalanceError = networkError()
-        val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
-
-        advanceUntilIdle()
-        vm.refreshBalance()
-        advanceUntilIdle()
-
-        assertEquals("Balance refresh failed — you may be offline.", content(vm).error)
-    }
+            assertEquals("acc-2", content(vm).account.id)
+        }
 
     @Test
-    fun `hold-to-reveal decrypts the seed and releasing clears it from memory`() = runTest {
-        walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
-        walletRepo.seeds["acc-1"] = TEST_MNEMONIC_12
-        val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
+    fun `refreshBalance success clears the refreshing flag`() =
+        runTest {
+            walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
+            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
 
-        advanceUntilIdle()
-        vm.onSeedHoldStarted()
-        advanceUntilIdle()
-        val revealed = content(vm)
+            advanceUntilIdle()
+            vm.refreshBalance()
+            advanceUntilIdle()
+            val state = content(vm)
 
-        assertTrue(revealed.seedVisible)
-        assertEquals(TEST_MNEMONIC_12, revealed.seed)
-        assertEquals(listOf("acc-1"), walletRepo.revealMnemonicCalls)
-
-        vm.onSeedHoldEnded()
-
-        val cleared = content(vm)
-        assertFalse(cleared.seedVisible)
-        assertNull(cleared.seed)
-    }
+            assertFalse(state.refreshing)
+            assertNull(state.error)
+            assertEquals(listOf("acc-1"), walletRepo.refreshBalanceCalls)
+        }
 
     @Test
-    fun `setActive records the account switch`() = runTest {
-        walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
-        val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
+    fun `refreshBalance failure shows the offline error`() =
+        runTest {
+            walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
+            walletRepo.refreshBalanceError = networkError()
+            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
 
-        advanceUntilIdle()
-        vm.setActive()
-        advanceUntilIdle()
+            advanceUntilIdle()
+            vm.refreshBalance()
+            advanceUntilIdle()
 
-        assertEquals(listOf("acc-1"), walletRepo.setActiveCalls)
-        assertTrue(content(vm).isActive)
-    }
+            assertEquals("Balance refresh failed — you may be offline.", content(vm).error)
+        }
 
     @Test
-    fun `delete asks for confirmation and removes the account`() = runTest {
-        walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
-        val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
+    fun `hold-to-reveal decrypts the seed and releasing clears it from memory`() =
+        runTest {
+            walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
+            walletRepo.seeds["acc-1"] = TEST_MNEMONIC_12
+            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
 
-        advanceUntilIdle()
-        vm.requestDelete()
-        assertTrue(content(vm).confirmDelete)
+            advanceUntilIdle()
+            vm.onSeedHoldStarted()
+            advanceUntilIdle()
+            val revealed = content(vm)
 
-        vm.cancelDelete()
-        assertFalse(content(vm).confirmDelete)
+            assertTrue(revealed.seedVisible)
+            assertEquals(TEST_MNEMONIC_12, revealed.seed)
+            assertEquals(listOf("acc-1"), walletRepo.revealMnemonicCalls)
 
-        vm.delete()
-        advanceUntilIdle()
+            vm.onSeedHoldEnded()
 
-        assertEquals(listOf("acc-1"), walletRepo.deleteCalls)
-    }
+            val cleared = content(vm)
+            assertFalse(cleared.seedVisible)
+            assertNull(cleared.seed)
+        }
 
-    private suspend fun content(vm: AccountDetailViewModel): AccountDetailUiState.Content =
-        vm.uiState.first { it is AccountDetailUiState.Content && !it.refreshing } as AccountDetailUiState.Content
+    @Test
+    fun `setActive records the account switch`() =
+        runTest {
+            walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
+            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
+
+            advanceUntilIdle()
+            vm.setActive()
+            advanceUntilIdle()
+
+            assertEquals(listOf("acc-1"), walletRepo.setActiveCalls)
+            assertTrue(content(vm).isActive)
+        }
+
+    @Test
+    fun `delete asks for confirmation and removes the account`() =
+        runTest {
+            walletRepo.accountsFlow.value = listOf(testAccount(id = "acc-1"))
+            val vm = AccountDetailViewModel(walletRepo, SavedStateHandle(mapOf("accountId" to "acc-1")))
+
+            advanceUntilIdle()
+            vm.requestDelete()
+            assertTrue(content(vm).confirmDelete)
+
+            vm.cancelDelete()
+            assertFalse(content(vm).confirmDelete)
+
+            vm.delete()
+            advanceUntilIdle()
+
+            assertEquals(listOf("acc-1"), walletRepo.deleteCalls)
+        }
+
+    private suspend fun content(vm: AccountDetailViewModel): AccountDetailUiState.Content = vm.uiState.first { it is AccountDetailUiState.Content && !it.refreshing } as AccountDetailUiState.Content
 }

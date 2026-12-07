@@ -13,7 +13,6 @@ package com.secretarrow.fl.core.rust
  * android-jni-security), never log payloads, and never pass file paths across JNI.
  */
 internal object FlCore {
-
     init {
         // Lazy: object initialization only happens on first access, which never occurs
         // in JVM unit tests (they inject fakes instead of RustFlCoreBridge).
@@ -38,13 +37,19 @@ internal object FlCore {
 
     external fun nativeLeaderboard(): String
 
-    external fun nativeAiChat(configJson: String, messagesJson: String): String
+    external fun nativeAiChat(
+        configJson: String,
+        messagesJson: String,
+    ): String
 
     external fun nativeAiModels(configJson: String): String
 
     external fun nativeDidCreate(): String
 
-    external fun nativeDidSign(secretHex: String, message: String): String
+    external fun nativeDidSign(
+        secretHex: String,
+        message: String,
+    ): String
 
     external fun nativeTechnocoreSignedUrl(
         secretHex: String,

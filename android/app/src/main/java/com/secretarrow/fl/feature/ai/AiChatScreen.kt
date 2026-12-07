@@ -76,15 +76,17 @@ fun AiChatScreen(nav: Nav) {
 
     if (!state.providerReady) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
         ) {
             EmptyState(
                 title = "No AI provider configured",
-                body = state.connectionWarning
-                    ?: "FL Assistant needs an OpenAI-compatible provider — OpenRouter, NVIDIA NIM or a " +
-                    "custom base URL. Add one in Settings to start chatting.",
+                body =
+                    state.connectionWarning
+                        ?: "FL Assistant needs an OpenAI-compatible provider — OpenRouter, NVIDIA NIM or a " +
+                        "custom base URL. Add one in Settings to start chatting.",
                 action = { FlButton(text = "Open settings", onClick = nav::openSettings) },
             )
         }
@@ -114,14 +116,16 @@ fun AiChatScreen(nav: Nav) {
     // Root padding: the input row stays above the IME; the nav Scaffold in FlRoot
     // already consumes top/bottom system bar insets.
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding(),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .imePadding(),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 6.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 6.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box {
@@ -191,9 +195,10 @@ fun AiChatScreen(nav: Nav) {
         }
         LazyColumn(
             state = listState,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -217,9 +222,10 @@ fun AiChatScreen(nav: Nav) {
             }
         }
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
             OutlinedTextField(
@@ -290,17 +296,20 @@ private fun SessionMenu(
 }
 
 @Composable
-private fun UserBubble(content: String, modifier: Modifier = Modifier) {
+private fun UserBubble(
+    content: String,
+    modifier: Modifier = Modifier,
+) {
     val extra = LocalFlExtraColors.current
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         Column(
-            modifier = Modifier
-                .widthIn(max = 300.dp)
-                .background(
-                    Brush.horizontalGradient(listOf(extra.gradientStart, extra.gradientEnd)),
-                    RoundedCornerShape(16.dp),
-                )
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier =
+                Modifier
+                    .widthIn(max = 300.dp)
+                    .background(
+                        Brush.horizontalGradient(listOf(extra.gradientStart, extra.gradientEnd)),
+                        RoundedCornerShape(16.dp),
+                    ).padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             RenderContent(content = content, color = Color.White)
         }
@@ -308,13 +317,17 @@ private fun UserBubble(content: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun AssistantBubble(content: String, modifier: Modifier = Modifier) {
+private fun AssistantBubble(
+    content: String,
+    modifier: Modifier = Modifier,
+) {
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Column(
-            modifier = Modifier
-                .widthIn(max = 300.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier =
+                Modifier
+                    .widthIn(max = 300.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             RenderContent(content = content, color = MaterialTheme.colorScheme.onSurface)
         }
@@ -323,7 +336,10 @@ private fun AssistantBubble(content: String, modifier: Modifier = Modifier) {
 
 /** Plain text with ```-fenced code blocks rendered in monospace. */
 @Composable
-private fun RenderContent(content: String, color: Color) {
+private fun RenderContent(
+    content: String,
+    color: Color,
+) {
     content.split("```").forEachIndexed { index, segment ->
         val code = index % 2 == 1
         val text = segment.trim()
@@ -333,10 +349,11 @@ private fun RenderContent(content: String, color: Color) {
                 text,
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                 color = color,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
-                    .padding(8.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
+                        .padding(8.dp),
             )
         } else {
             Text(text, style = MaterialTheme.typography.bodyMedium, color = color)
@@ -366,9 +383,10 @@ private fun ThinkingBubble(modifier: Modifier = Modifier) {
         label = "dot3",
     )
     Row(
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
-            .padding(horizontal = 14.dp, vertical = 13.dp),
+        modifier =
+            modifier
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
+                .padding(horizontal = 14.dp, vertical = 13.dp),
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         listOf(dot1, dot2, dot3).forEach { alpha ->
@@ -381,5 +399,4 @@ private fun ThinkingBubble(modifier: Modifier = Modifier) {
     }
 }
 
-private fun formatDate(epochMs: Long): String =
-    SimpleDateFormat("MMM d, HH:mm", Locale.US).format(Date(epochMs))
+private fun formatDate(epochMs: Long): String = SimpleDateFormat("MMM d, HH:mm", Locale.US).format(Date(epochMs))

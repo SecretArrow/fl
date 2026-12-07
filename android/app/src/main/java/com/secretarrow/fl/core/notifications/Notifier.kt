@@ -22,10 +22,21 @@ import javax.inject.Singleton
  */
 interface Notifier {
     fun ensureChannels()
+
     fun areNotificationsEnabled(): Boolean
-    fun postDailyReminder(enabled: Boolean, hour: Int)
+
+    fun postDailyReminder(
+        enabled: Boolean,
+        hour: Int,
+    )
+
     fun postFaucetReady(enabled: Boolean)
-    fun postSnapshotAlert(enabled: Boolean, daysLeft: Long)
+
+    fun postSnapshotAlert(
+        enabled: Boolean,
+        daysLeft: Long,
+    )
+
     fun cancelAll()
 }
 
@@ -46,103 +57,120 @@ object NotifIds {
  * deep links back into the right screen (fl://airdrop etc.).
  */
 @Singleton
-class SystemNotifier @Inject constructor(
-    @ApplicationContext private val context: Context,
-) : Notifier {
+class SystemNotifier
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) : Notifier {
+        private val manager = NotificationManagerCompat.from(context)
 
-    private val manager = NotificationManagerCompat.from(context)
+        override fun ensureChannels() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channels =
+                    listOf(
+                        NotificationChannel(
+                            NotifIds.CHANNEL_REMINDERS,
+                            context.getString(R.string.channel_reminders),
+                            NotificationManager.IMPORTANCE_HIGH,
+                        ).apply { description = context.getString(R.string.channel_reminders_desc) },
+                        NotificationChannel(
+                            NotifIds.CHANNEL_FAUCET,
+                            context.getString(R.string.channel_faucet),
+                            NotificationManager.IMPORTANCE_DEFAULT,
+                        ).apply { description = context.getString(R.string.channel_faucet_desc) },
+                        NotificationChannel(
+                            NotifIds.CHANNEL_ALERTS,
+                            context.getString(R.string.channel_alerts),
+                            NotificationManager.IMPORTANCE_HIGH,
+                        ).apply { description = context.getString(R.string.channel_alerts_desc) },
+                        NotificationChannel(
+                            NotifIds.CHANNEL_SYNC,
+                            context.getString(R.string.channel_sync),
+                            NotificationManager.IMPORTANCE_LOW,
+                        ).apply { description = context.getString(R.string.channel_sync_desc) },
+                    )
+                manager.createNotificationChannels(channels)
+            }
+        }
 
-    override fun ensureChannels() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channels = listOf(
-                NotificationChannel(
-                    NotifIds.CHANNEL_REMINDERS,
-                    context.getString(R.string.channel_reminders),
-                    NotificationManager.IMPORTANCE_HIGH,
-                ).apply { description = context.getString(R.string.channel_reminders_desc) },
-                NotificationChannel(
-                    NotifIds.CHANNEL_FAUCET,
-                    context.getString(R.string.channel_faucet),
-                    NotificationManager.IMPORTANCE_DEFAULT,
-                ).apply { description = context.getString(R.string.channel_faucet_desc) },
-                NotificationChannel(
-                    NotifIds.CHANNEL_ALERTS,
-                    context.getString(R.string.channel_alerts),
-                    NotificationManager.IMPORTANCE_HIGH,
-                ).apply { description = context.getString(R.string.channel_alerts_desc) },
-                NotificationChannel(
-                    NotifIds.CHANNEL_SYNC,
-                    context.getString(R.string.channel_sync),
-                    NotificationManager.IMPORTANCE_LOW,
-                ).apply { description = context.getString(R.string.channel_sync_desc) },
+        override fun areNotificationsEnabled(): Boolean = manager.areNotificationsEnabled()
+
+        private fun pendingIntent(route: String): PendingIntent {
+            val intent =
+                Intent(context, MainActivity::class.java).apply {
+                    action = Intent.ACTION_VIEW
+                    data = Uri.parse("fl://$route")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+            return PendingIntent.getActivity(
+                context,
+                route.hashCode(),
+                intent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-            manager.createNotificationChannels(channels)
+        }
+
+        private fun post(
+            id: Int,
+            channel: String,
+            title: String,
+            text: String,
+            route: String,
+        ) {
+            if (!areNotificationsEnabled()) return
+            val notification =
+                NotificationCompat
+                    .Builder(context, channel)
+                    .setSmallIcon(R.drawable.ic_stat_fl)
+                    .setContentTitle(title)
+                    .setContentText(text)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                    .setContentIntent(pendingIntent(route))
+                    .setAutoCancel(true)
+                    .build()
+            runCatching { manager.notify(id, notification) }
+        }
+
+        override fun postDailyReminder(
+            enabled: Boolean,
+            hour: Int,
+        ) {
+            if (!enabled) return
+            post(
+                NotifIds.ID_DAILY,
+                NotifIds.CHANNEL_REMINDERS,
+                context.getString(R.string.notif_daily_title),
+                context.getString(R.string.notif_daily_text),
+                "airdrop",
+            )
+        }
+
+        override fun postFaucetReady(enabled: Boolean) {
+            if (!enabled) return
+            post(
+                NotifIds.ID_FAUCET,
+                NotifIds.CHANNEL_FAUCET,
+                context.getString(R.string.notif_faucet_title),
+                context.getString(R.string.notif_faucet_text),
+                "wallet",
+            )
+        }
+
+        override fun postSnapshotAlert(
+            enabled: Boolean,
+            daysLeft: Long,
+        ) {
+            if (!enabled) return
+            post(
+                NotifIds.ID_SNAPSHOT,
+                NotifIds.CHANNEL_ALERTS,
+                context.getString(R.string.notif_snapshot_title),
+                context.getString(R.string.notif_snapshot_text, daysLeft),
+                "guide",
+            )
+        }
+
+        override fun cancelAll() {
+            manager.cancelAll()
         }
     }
-
-    override fun areNotificationsEnabled(): Boolean = manager.areNotificationsEnabled()
-
-    private fun pendingIntent(route: String): PendingIntent {
-        val intent = Intent(context, MainActivity::class.java).apply {
-            action = Intent.ACTION_VIEW
-            data = Uri.parse("fl://$route")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        }
-        return PendingIntent.getActivity(
-            context,
-            route.hashCode(),
-            intent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-    }
-
-    private fun post(id: Int, channel: String, title: String, text: String, route: String) {
-        if (!areNotificationsEnabled()) return
-        val notification = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(R.drawable.ic_stat_fl)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setContentIntent(pendingIntent(route))
-            .setAutoCancel(true)
-            .build()
-        runCatching { manager.notify(id, notification) }
-    }
-
-    override fun postDailyReminder(enabled: Boolean, hour: Int) {
-        if (!enabled) return
-        post(
-            NotifIds.ID_DAILY,
-            NotifIds.CHANNEL_REMINDERS,
-            context.getString(R.string.notif_daily_title),
-            context.getString(R.string.notif_daily_text),
-            "airdrop",
-        )
-    }
-
-    override fun postFaucetReady(enabled: Boolean) {
-        if (!enabled) return
-        post(
-            NotifIds.ID_FAUCET,
-            NotifIds.CHANNEL_FAUCET,
-            context.getString(R.string.notif_faucet_title),
-            context.getString(R.string.notif_faucet_text),
-            "wallet",
-        )
-    }
-
-    override fun postSnapshotAlert(enabled: Boolean, daysLeft: Long) {
-        if (!enabled) return
-        post(
-            NotifIds.ID_SNAPSHOT,
-            NotifIds.CHANNEL_ALERTS,
-            context.getString(R.string.notif_snapshot_title),
-            context.getString(R.string.notif_snapshot_text, daysLeft),
-            "guide",
-        )
-    }
-
-    override fun cancelAll() {
-        manager.cancelAll()
-    }
-}

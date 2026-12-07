@@ -17,7 +17,6 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MainActivityScenarioTest {
-
     @Test
     fun launch_showsBottomNavAirdropLabel() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->

@@ -73,19 +73,30 @@ data object CreateWalletKey : NavKey
 data object ImportWalletKey : NavKey
 
 @Serializable
-data class AccountDetailKey(val accountId: String) : NavKey
+data class AccountDetailKey(
+    val accountId: String,
+) : NavKey
 
 /** Callbacks that screens use to move around and open external URLs. */
 interface Nav {
     fun openGuide()
+
     fun openSettings()
+
     fun openWallet()
+
     fun openAirdrop()
+
     fun openStats()
+
     fun openAi()
+
     fun openCreateWallet()
+
     fun openImportWallet()
+
     fun openAccount(accountId: String)
+
     fun openExternal(url: String)
 }
 
@@ -93,21 +104,24 @@ interface Nav {
 // Top-level back stack (per-tab history; android/skills common-ui recipe)
 // ---------------------------------------------------------------------------
 
-class TopLevelBackStack<T : Any>(startKey: T) {
-
-    private var topLevelStacks: LinkedHashMap<T, SnapshotStateList<T>> = linkedMapOf(
-        startKey to mutableStateListOf(startKey),
-    )
+class TopLevelBackStack<T : Any>(
+    startKey: T,
+) {
+    private var topLevelStacks: LinkedHashMap<T, SnapshotStateList<T>> =
+        linkedMapOf(
+            startKey to mutableStateListOf(startKey),
+        )
 
     var topLevelKey by mutableStateOf(startKey)
         private set
 
     val backStack = mutableStateListOf(startKey)
 
-    private fun updateBackStack() = backStack.apply {
-        clear()
-        addAll(topLevelStacks.flatMap { it.value })
-    }
+    private fun updateBackStack() =
+        backStack.apply {
+            clear()
+            addAll(topLevelStacks.flatMap { it.value })
+        }
 
     fun addTopLevel(key: T) {
         if (topLevelStacks[key] == null) {
@@ -139,27 +153,37 @@ private class NavImpl(
     private val context: android.content.Context,
 ) : Nav {
     override fun openGuide() = stack.add(GuideKey)
+
     override fun openSettings() = stack.add(SettingsKey)
+
     override fun openWallet() = stack.addTopLevel(WalletKey)
+
     override fun openAirdrop() = stack.addTopLevel(AirdropKey)
+
     override fun openStats() = stack.addTopLevel(StatsKey)
+
     override fun openAi() = stack.addTopLevel(AiKey)
+
     override fun openCreateWallet() = stack.add(CreateWalletKey)
+
     override fun openImportWallet() = stack.add(ImportWalletKey)
+
     override fun openAccount(accountId: String) = stack.add(AccountDetailKey(accountId))
+
     override fun openExternal(url: String) {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { context.startActivity(intent) }
     }
 }
 
-private val TOP_LEVEL_ROUTES: List<Pair<Any, ImageVector>> = listOf(
-    HomeKey to Icons.Default.Bolt,
-    WalletKey to Icons.Default.AccountBalanceWallet,
-    AirdropKey to Icons.Default.Checklist,
-    StatsKey to Icons.Default.Insights,
-    AiKey to Icons.Default.AutoAwesome,
-)
+private val TOP_LEVEL_ROUTES: List<Pair<Any, ImageVector>> =
+    listOf(
+        HomeKey to Icons.Default.Bolt,
+        WalletKey to Icons.Default.AccountBalanceWallet,
+        AirdropKey to Icons.Default.Checklist,
+        StatsKey to Icons.Default.Insights,
+        AiKey to Icons.Default.AutoAwesome,
+    )
 
 /**
  * App root: bottom navigation with five tabs + NavDisplay. Handles deep links
@@ -211,18 +235,19 @@ fun FlRoot(
         NavDisplay(
             backStack = topLevelBackStack.backStack,
             onBack = { topLevelBackStack.removeLast() },
-            entryProvider = entryProvider {
-                entry<HomeKey> { HomeScreen(nav) }
-                entry<WalletKey> { WalletScreen(nav) }
-                entry<AirdropKey> { AirdropScreen(nav) }
-                entry<StatsKey> { StatsScreen(nav) }
-                entry<AiKey> { AiChatScreen(nav) }
-                entry<GuideKey> { GuideScreen(nav) }
-                entry<SettingsKey> { SettingsScreen(nav) }
-                entry<CreateWalletKey> { CreateWalletScreen(nav) }
-                entry<ImportWalletKey> { ImportWalletScreen(nav) }
-                entry<AccountDetailKey> { key -> AccountDetailScreen(nav, key.accountId) }
-            },
+            entryProvider =
+                entryProvider {
+                    entry<HomeKey> { HomeScreen(nav) }
+                    entry<WalletKey> { WalletScreen(nav) }
+                    entry<AirdropKey> { AirdropScreen(nav) }
+                    entry<StatsKey> { StatsScreen(nav) }
+                    entry<AiKey> { AiChatScreen(nav) }
+                    entry<GuideKey> { GuideScreen(nav) }
+                    entry<SettingsKey> { SettingsScreen(nav) }
+                    entry<CreateWalletKey> { CreateWalletScreen(nav) }
+                    entry<ImportWalletKey> { ImportWalletScreen(nav) }
+                    entry<AccountDetailKey> { key -> AccountDetailScreen(nav, key.accountId) }
+                },
             // innerPadding is consumed here so screens never overlap the top status bar
             // or the bottom system gesture/nav bar (edge-to-edge requirement).
             modifier = Modifier.padding(innerPadding),
@@ -230,11 +255,12 @@ fun FlRoot(
     }
 }
 
-private fun labelFor(route: Any): String = when (route) {
-    HomeKey -> "Home"
-    WalletKey -> "Wallet"
-    AirdropKey -> "Airdrop"
-    StatsKey -> "Stats"
-    AiKey -> "AI"
-    else -> ""
-}
+private fun labelFor(route: Any): String =
+    when (route) {
+        HomeKey -> "Home"
+        WalletKey -> "Wallet"
+        AirdropKey -> "Airdrop"
+        StatsKey -> "Stats"
+        AiKey -> "AI"
+        else -> ""
+    }

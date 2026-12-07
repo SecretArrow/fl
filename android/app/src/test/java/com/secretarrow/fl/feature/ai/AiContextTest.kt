@@ -1,14 +1,11 @@
 package com.secretarrow.fl.feature.ai
 
-import com.secretarrow.fl.core.data.model.AirdropTask
 import com.secretarrow.fl.core.data.model.FaucetStatus
 import com.secretarrow.fl.core.data.model.GuideContent
 import com.secretarrow.fl.core.data.model.GuideSection
 import com.secretarrow.fl.core.data.model.GuideStep
 import com.secretarrow.fl.core.data.model.TaskCategory
 import com.secretarrow.fl.core.data.model.TaskState
-import com.secretarrow.fl.core.data.model.WalletAccount
-import com.secretarrow.fl.core.data.model.TaskLink
 import com.secretarrow.fl.testing.testAccount
 import com.secretarrow.fl.testing.testBalance
 import com.secretarrow.fl.testing.testFaucetStatus
@@ -20,15 +17,15 @@ import org.junit.Test
 
 /** Pure-JVM tests for the FL Assistant system prompt builder. */
 class AiContextTest {
-
     @Test
     fun `prompt introduces FL Assistant and the safety rules`() {
-        val prompt = AiContext.buildSystemPrompt(
-            guide = null,
-            tasks = emptyList(),
-            activeAccount = null,
-            faucet = null,
-        )
+        val prompt =
+            AiContext.buildSystemPrompt(
+                guide = null,
+                tasks = emptyList(),
+                activeAccount = null,
+                faucet = null,
+            )
         assertTrue(prompt.startsWith("You are FL Assistant"))
         assertTrue(prompt.contains("Never suggest buying FLOP tokens"))
         assertTrue(prompt.contains("Never ask for the user's seed phrase or private keys"))
@@ -45,20 +42,21 @@ class AiContextTest {
 
     @Test
     fun `prompt lists guide facts from section titles and first intro lines`() {
-        val guide = guideContent(
-            GuideSection(
-                id = "s1",
-                title = "What is the FLOP Network?",
-                intro = "FLOP Network is a public testnet.\nThis second line must be ignored.",
-                steps = listOf(GuideStep(title = "Step A", body = "Body A")),
-            ),
-            GuideSection(
-                id = "s2",
-                title = "How to join",
-                intro = "Follow the steps in the app.",
-                steps = listOf(GuideStep(title = "Step B", body = "Body B")),
-            ),
-        )
+        val guide =
+            guideContent(
+                GuideSection(
+                    id = "s1",
+                    title = "What is the FLOP Network?",
+                    intro = "FLOP Network is a public testnet.\nThis second line must be ignored.",
+                    steps = listOf(GuideStep(title = "Step A", body = "Body A")),
+                ),
+                GuideSection(
+                    id = "s2",
+                    title = "How to join",
+                    intro = "Follow the steps in the app.",
+                    steps = listOf(GuideStep(title = "Step B", body = "Body B")),
+                ),
+            )
         val prompt = AiContext.buildSystemPrompt(guide, emptyList(), null, null)
         assertTrue(prompt.contains("(Guide updated 2026-12-07)"))
         assertTrue(prompt.contains("- What is the FLOP Network?: FLOP Network is a public testnet."))
@@ -68,13 +66,14 @@ class AiContextTest {
 
     @Test
     fun `prompt summarizes task progress and remaining task titles`() {
-        val tasks = listOf(
-            "setup-1" to true,
-            "daily-1" to false,
-            "daily-2" to false,
-        ).map { (id, done) ->
-            testTask(id = id, category = TaskCategory.Daily, title = "Task $id") to TaskState(taskId = id, done = done)
-        }
+        val tasks =
+            listOf(
+                "setup-1" to true,
+                "daily-1" to false,
+                "daily-2" to false,
+            ).map { (id, done) ->
+                testTask(id = id, category = TaskCategory.Daily, title = "Task $id") to TaskState(taskId = id, done = done)
+            }
         val prompt = AiContext.buildSystemPrompt(null, tasks, null, null)
         assertTrue(prompt.contains("User progress: 1 of 3 airdrop tasks done."))
         assertTrue(prompt.contains("Remaining tasks: Task daily-1; Task daily-2."))
@@ -135,11 +134,12 @@ class AiContextTest {
 
     @Test
     fun `faucet summary reflects the refill mechanics constants`() {
-        val faucet: FaucetStatus = testFaucetStatus(
-            minimumRefillSpendFlop = "0.500",
-            refillFlop = "10",
-            rolling24hCapFlop = "10.000",
-        )
+        val faucet: FaucetStatus =
+            testFaucetStatus(
+                minimumRefillSpendFlop = "0.500",
+                refillFlop = "10",
+                rolling24hCapFlop = "10.000",
+            )
         val prompt = AiContext.buildSystemPrompt(null, emptyList(), null, faucet)
         // 0.500 -> "0.5" and 10.000 -> "10" via the shared amount formatter.
         assertTrue(prompt.contains("minimum refill spend 0.5 FLOP, cooldown 86400 seconds"))
@@ -154,18 +154,19 @@ class AiContextTest {
     }
 
     private fun guideContent(vararg sections: GuideSection): GuideContent {
-        val guideSections = if (sections.isEmpty()) {
-            (1..5).map { index ->
-                GuideSection(
-                    id = "section-$index",
-                    title = "Section $index with a reasonably long title for coverage",
-                    intro = "Intro line one of section $index.\nSecond line that should not appear in the prompt.",
-                    steps = (1..4).map { GuideStep(title = "Step $it", body = "Body $it of section $index") },
-                )
+        val guideSections =
+            if (sections.isEmpty()) {
+                (1..5).map { index ->
+                    GuideSection(
+                        id = "section-$index",
+                        title = "Section $index with a reasonably long title for coverage",
+                        intro = "Intro line one of section $index.\nSecond line that should not appear in the prompt.",
+                        steps = (1..4).map { GuideStep(title = "Step $it", body = "Body $it of section $index") },
+                    )
+                }
+            } else {
+                sections.toList()
             }
-        } else {
-            sections.toList()
-        }
         return GuideContent(updatedAt = "2026-12-07", sections = guideSections)
     }
 }

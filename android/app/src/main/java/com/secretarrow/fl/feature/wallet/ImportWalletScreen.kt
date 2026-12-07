@@ -37,11 +37,12 @@ fun ImportWalletScreen(nav: Nav) {
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
@@ -63,13 +64,15 @@ fun ImportWalletScreen(nav: Nav) {
             modifier = Modifier.fillMaxWidth(),
         )
         when (state.valid) {
-            false -> InlineBanner(
-                text = "This recovery phrase is not valid. Check every word.",
-                severity = BannerSeverity.Error,
-            )
-            true -> if (!state.importing) {
-                InlineBanner(text = "Phrase verified — ready to import.", severity = BannerSeverity.Success)
-            }
+            false ->
+                InlineBanner(
+                    text = "This recovery phrase is not valid. Check every word.",
+                    severity = BannerSeverity.Error,
+                )
+            true ->
+                if (!state.importing) {
+                    InlineBanner(text = "Phrase verified — ready to import.", severity = BannerSeverity.Success)
+                }
             null -> Unit
         }
         if (state.checking && !state.importing) {
@@ -98,8 +101,9 @@ fun ImportWalletScreen(nav: Nav) {
             modifier = Modifier.fillMaxWidth(),
         )
         InlineBanner(
-            text = "Only import phrases you own. The FLOP team will never ask you to share your " +
-                "recovery phrase or import it into a device you do not control.",
+            text =
+                "Only import phrases you own. The FLOP team will never ask you to share your " +
+                    "recovery phrase or import it into a device you do not control.",
             severity = BannerSeverity.Info,
         )
     }

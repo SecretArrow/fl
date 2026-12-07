@@ -294,6 +294,24 @@ mod tests {
         .expect("verify"));
     }
 
+    /// Exact inverse of `url_encode` for path components.
+    fn url_decode(s: &str) -> String {
+        let bytes = s.as_bytes();
+        let mut out = Vec::with_capacity(bytes.len());
+        let mut i = 0;
+        while i < bytes.len() {
+            if bytes[i] == b'%' && i + 2 < bytes.len() {
+                let hex = &s[i + 1..i + 3];
+                out.push(u8::from_str_radix(hex, 16).expect("percent escape is hex"));
+                i += 3;
+            } else {
+                out.push(bytes[i]);
+                i += 1;
+            }
+        }
+        String::from_utf8(out).expect("decoded path component is utf-8")
+    }
+
     #[test]
     fn technocore_url_is_well_formed_and_signed() {
         let url = technocore_signed_url(T1_SECRET, "flop-agents", "alice", "gm FLOP holders")
@@ -307,7 +325,7 @@ mod tests {
         assert!(nonce > 1_700_000_000, "nonce looks like a unix timestamp");
         assert_eq!(parts[3], "gm%20FLOP%20holders", "text is percent-encoded");
         // The signature verifies over "<nonce>:<nick>:<text>".
-        let sig = parts[1].replace("%2B", "+").replace("%3D", "=");
+        let sig = url_decode(parts[1]);
         assert!(
             did_verify(T1_DID, &format!("{nonce}:alice:gm FLOP holders"), &sig).expect("verify")
         );

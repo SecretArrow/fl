@@ -50,22 +50,25 @@ fun InlineBanner(
     action: (@Composable () -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val (container, content, icon) = when (severity) {
-        BannerSeverity.Success -> Triple(scheme.tertiary.copy(alpha = 0.14f), scheme.tertiary, Icons.Default.CheckCircle)
-        BannerSeverity.Info -> Triple(scheme.primary.copy(alpha = 0.12f), scheme.primary, Icons.Default.Info)
-        BannerSeverity.Warning -> Triple(
-            LocalFlExtraColors.current.warningContainer,
-            LocalFlExtraColors.current.onWarningContainer,
-            Icons.Default.WarningAmber,
-        )
-        BannerSeverity.Error -> Triple(scheme.errorContainer, scheme.onErrorContainer, Icons.Default.ErrorOutline)
-    }
+    val (container, content, icon) =
+        when (severity) {
+            BannerSeverity.Success -> Triple(scheme.tertiary.copy(alpha = 0.14f), scheme.tertiary, Icons.Default.CheckCircle)
+            BannerSeverity.Info -> Triple(scheme.primary.copy(alpha = 0.12f), scheme.primary, Icons.Default.Info)
+            BannerSeverity.Warning ->
+                Triple(
+                    LocalFlExtraColors.current.warningContainer,
+                    LocalFlExtraColors.current.onWarningContainer,
+                    Icons.Default.WarningAmber,
+                )
+            BannerSeverity.Error -> Triple(scheme.errorContainer, scheme.onErrorContainer, Icons.Default.ErrorOutline)
+        }
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(container, RoundedCornerShape(14.dp))
-            .border(1.dp, content.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(container, RoundedCornerShape(14.dp))
+                .border(1.dp, content.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -89,9 +92,10 @@ fun SectionHeader(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -118,10 +122,11 @@ fun StatCard(
     supporting: String? = null,
 ) {
     Column(
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-            .padding(14.dp),
+        modifier =
+            modifier
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+                .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(
@@ -165,10 +170,11 @@ fun AddressChip(
         text = shown,
         style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier =
+            modifier
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                .padding(horizontal = 8.dp, vertical = 4.dp),
     )
 }
 
@@ -192,9 +198,10 @@ fun ProgressRing(
         )
         if (fraction > 0f) {
             drawArc(
-                brush = androidx.compose.ui.graphics.Brush.sweepGradient(
-                    listOf(extra.gradientStart, extra.gradientEnd),
-                ),
+                brush =
+                    androidx.compose.ui.graphics.Brush.sweepGradient(
+                        listOf(extra.gradientStart, extra.gradientEnd),
+                    ),
                 startAngle = -90f,
                 sweepAngle = 360f * fraction.coerceIn(0f, 1f),
                 useCenter = false,
@@ -206,11 +213,15 @@ fun ProgressRing(
 
 /** Full-width loading block. */
 @Composable
-fun LoadingState(label: String = "Loading…", modifier: Modifier = Modifier) {
+fun LoadingState(
+    label: String = "Loading…",
+    modifier: Modifier = Modifier,
+) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(32.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -237,9 +248,10 @@ fun ErrorState(
     retryLabel: String = "Retry",
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(28.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -271,9 +283,10 @@ fun EmptyState(
     action: (@Composable () -> Unit)? = null,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(28.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

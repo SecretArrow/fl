@@ -11,49 +11,51 @@ import androidx.compose.ui.graphics.Color
 
 private val White = Color(0xFFFFFFFF)
 
-private val DarkScheme = darkColorScheme(
-    primary = FlPrimary,
-    onPrimary = FlOnPrimary,
-    primaryContainer = FlPrimaryContainer,
-    onPrimaryContainer = FlOnPrimaryContainer,
-    secondary = FlSecondary,
-    onSecondary = White,
-    secondaryContainer = FlSecondaryContainer,
-    onSecondaryContainer = FlOnSecondaryContainer,
-    tertiary = FlTertiary,
-    onTertiary = FlOnTertiary,
-    error = FlError,
-    onError = White,
-    errorContainer = FlErrorContainer,
-    onErrorContainer = FlOnErrorContainer,
-    background = FlBackground,
-    onBackground = FlOnBackground,
-    surface = FlSurface,
-    onSurface = FlOnSurface,
-    surfaceVariant = FlSurfaceVariant,
-    onSurfaceVariant = FlOnSurfaceVariant,
-    outline = FlOutline,
-    outlineVariant = FlOutlineVariant,
-    scrim = FlScrim,
-)
+private val DarkScheme =
+    darkColorScheme(
+        primary = FlPrimary,
+        onPrimary = FlOnPrimary,
+        primaryContainer = FlPrimaryContainer,
+        onPrimaryContainer = FlOnPrimaryContainer,
+        secondary = FlSecondary,
+        onSecondary = White,
+        secondaryContainer = FlSecondaryContainer,
+        onSecondaryContainer = FlOnSecondaryContainer,
+        tertiary = FlTertiary,
+        onTertiary = FlOnTertiary,
+        error = FlError,
+        onError = White,
+        errorContainer = FlErrorContainer,
+        onErrorContainer = FlOnErrorContainer,
+        background = FlBackground,
+        onBackground = FlOnBackground,
+        surface = FlSurface,
+        onSurface = FlOnSurface,
+        surfaceVariant = FlSurfaceVariant,
+        onSurfaceVariant = FlOnSurfaceVariant,
+        outline = FlOutline,
+        outlineVariant = FlOutlineVariant,
+        scrim = FlScrim,
+    )
 
-private val LightScheme = lightColorScheme(
-    primary = Color(0xFF0891B2),
-    onPrimary = White,
-    primaryContainer = Color(0xFFCFF8FE),
-    onPrimaryContainer = Color(0xFF00363F),
-    secondary = Color(0xFF6D28D9),
-    onSecondary = White,
-    tertiary = Color(0xFF059669),
-    background = Color(0xFFF6F8FC),
-    onBackground = Color(0xFF171C26),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF171C26),
-    surfaceVariant = Color(0xFFE9EEF6),
-    onSurfaceVariant = Color(0xFF445066),
-    outline = Color(0xFFA9B4C6),
-    outlineVariant = Color(0xFFDCE3ED),
-)
+private val LightScheme =
+    lightColorScheme(
+        primary = Color(0xFF0891B2),
+        onPrimary = White,
+        primaryContainer = Color(0xFFCFF8FE),
+        onPrimaryContainer = Color(0xFF00363F),
+        secondary = Color(0xFF6D28D9),
+        onSecondary = White,
+        tertiary = Color(0xFF059669),
+        background = Color(0xFFF6F8FC),
+        onBackground = Color(0xFF171C26),
+        surface = Color(0xFFFFFFFF),
+        onSurface = Color(0xFF171C26),
+        surfaceVariant = Color(0xFFE9EEF6),
+        onSurfaceVariant = Color(0xFF445066),
+        outline = Color(0xFFA9B4C6),
+        outlineVariant = Color(0xFFDCE3ED),
+    )
 
 /** Extra semantic colors not covered by the M3 scheme. */
 data class FlExtraColors(

@@ -24,7 +24,6 @@ import java.util.concurrent.TimeUnit
  *   through [scheduleDailyReminder] / [cancelDailyReminder] on change.
  */
 object SyncScheduler {
-
     fun scheduleAll(context: Context) {
         val workManager = WorkManager.getInstance(context)
         workManager.enqueueUniquePeriodicWork(
@@ -54,7 +53,12 @@ object SyncScheduler {
     }
 
     /** (Re-)schedules the daily reminder at [hour]:[minute]; cancels it when disabled. */
-    fun scheduleDailyReminder(context: Context, enabled: Boolean, hour: Int, minute: Int) {
+    fun scheduleDailyReminder(
+        context: Context,
+        enabled: Boolean,
+        hour: Int,
+        minute: Int,
+    ) {
         if (!enabled) {
             cancelDailyReminder(context)
             return
@@ -70,7 +74,10 @@ object SyncScheduler {
         WorkManager.getInstance(context).cancelUniqueWork(DailyReminderWorker.UNIQUE_NAME)
     }
 
-    private fun buildDailyReminderRequest(hour: Int, minute: Int): PeriodicWorkRequest {
+    private fun buildDailyReminderRequest(
+        hour: Int,
+        minute: Int,
+    ): PeriodicWorkRequest {
         val now = LocalDateTime.now()
         var nextRun = now.toLocalDate().atTime(hour, minute)
         if (!nextRun.isAfter(now)) nextRun = nextRun.plusDays(1)
@@ -80,7 +87,9 @@ object SyncScheduler {
             .build()
     }
 
-    private fun connectedConstraint(): Constraints = Constraints.Builder()
-        .setRequiredNetworkType(NetworkType.CONNECTED)
-        .build()
+    private fun connectedConstraint(): Constraints =
+        Constraints
+            .Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
 }

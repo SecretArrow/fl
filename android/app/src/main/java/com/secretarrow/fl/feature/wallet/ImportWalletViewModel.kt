@@ -30,56 +30,61 @@ data class ImportWalletUiState(
 )
 
 @HiltViewModel
-class ImportWalletViewModel @Inject constructor(
-    private val walletRepo: WalletRepository,
-    private val bridge: FlCoreBridge,
-) : ViewModel() {
+class ImportWalletViewModel
+    @Inject
+    constructor(
+        private val walletRepo: WalletRepository,
+        private val bridge: FlCoreBridge,
+    ) : ViewModel() {
+        private val state = MutableStateFlow(ImportWalletUiState())
+        val uiState: StateFlow<ImportWalletUiState> = state.asStateFlow()
 
-    private val state = MutableStateFlow(ImportWalletUiState())
-    val uiState: StateFlow<ImportWalletUiState> = state.asStateFlow()
+        private var verifyJob: Job? = null
 
-    private var verifyJob: Job? = null
-
-    /** Updates the phrase and (debounced) re-verifies it live via the core. */
-    fun onMnemonicChange(value: String) {
-        if (state.value.importedAccount != null) return
-        state.update { it.copy(mnemonic = value, valid = null) }
-        verifyJob?.cancel()
-        if (value.isBlank()) return
-        verifyJob = viewModelScope.launch {
-            state.update { it.copy(checking = true) }
-            delay(400)
-            val valid = runCatching { bridge.verifyMnemonic(value.trim()) }.getOrNull()
-            state.update { it.copy(checking = false, valid = valid) }
+        /** Updates the phrase and (debounced) re-verifies it live via the core. */
+        fun onMnemonicChange(value: String) {
+            if (state.value.importedAccount != null) return
+            state.update { it.copy(mnemonic = value, valid = null) }
+            verifyJob?.cancel()
+            if (value.isBlank()) return
+            verifyJob =
+                viewModelScope.launch {
+                    state.update { it.copy(checking = true) }
+                    delay(400)
+                    val valid = runCatching { bridge.verifyMnemonic(value.trim()) }.getOrNull()
+                    state.update { it.copy(checking = false, valid = valid) }
+                }
         }
-    }
 
-    fun onNameChange(value: String) {
-        state.update { it.copy(name = value) }
-    }
-
-    /** Imports the verified phrase; the screen navigates on [ImportWalletUiState.importedAccount]. */
-    fun import() {
-        val current = state.value
-        if (current.importing || current.importedAccount != null) return
-        if (current.valid != true) {
-            state.update { it.copy(error = "This recovery phrase is not valid. Check every word and try again.") }
-            return
+        fun onNameChange(value: String) {
+            state.update { it.copy(name = value) }
         }
-        state.update { it.copy(importing = true, error = null) }
-        viewModelScope.launch {
-            runCatching {
-                val name = state.value.name.trim().ifBlank { "Imported wallet" }
-                walletRepo.importWallet(name, state.value.mnemonic.trim())
-            }.onSuccess { account ->
-                state.update { it.copy(importing = false, importedAccount = account) }
-            }.onFailure { e ->
-                state.update { it.copy(importing = false, error = "Could not import the wallet: ${e.message ?: "unknown error"}.") }
+
+        /** Imports the verified phrase; the screen navigates on [ImportWalletUiState.importedAccount]. */
+        fun import() {
+            val current = state.value
+            if (current.importing || current.importedAccount != null) return
+            if (current.valid != true) {
+                state.update { it.copy(error = "This recovery phrase is not valid. Check every word and try again.") }
+                return
+            }
+            state.update { it.copy(importing = true, error = null) }
+            viewModelScope.launch {
+                runCatching {
+                    val name =
+                        state.value.name
+                            .trim()
+                            .ifBlank { "Imported wallet" }
+                    walletRepo.importWallet(name, state.value.mnemonic.trim())
+                }.onSuccess { account ->
+                    state.update { it.copy(importing = false, importedAccount = account) }
+                }.onFailure { e ->
+                    state.update { it.copy(importing = false, error = "Could not import the wallet: ${e.message ?: "unknown error"}.") }
+                }
             }
         }
-    }
 
-    fun dismissError() {
-        state.update { it.copy(error = null) }
+        fun dismissError() {
+            state.update { it.copy(error = null) }
+        }
     }
-}
