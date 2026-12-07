@@ -12,7 +12,7 @@
 //! - `18098fdc62cf4e1b65ec830307180bad84e10561e853183f9d48c24c088da625`
 //!   → `5CcDr5BcVWGqdyk7EK3S43PPd4E1yTFHPMGjtjqvRLttgXtw` (faucet signer)
 
-use blake2::{Blake2b, Digest};
+use blake2::{Blake2b512, Digest};
 
 /// Prefix hashed before the body when computing the SS58 checksum.
 const SS58_PRE: &[u8] = b"SS58PRE";
@@ -69,7 +69,7 @@ pub fn ss58_decode(address: &str) -> Result<(u16, [u8; 32]), String> {
 
 /// First two bytes of blake2b-512 over `"SS58PRE" ++ body`.
 fn ss58_checksum(body: &[u8]) -> [u8; 2] {
-    let mut hasher = Blake2b::new(); // 64-byte digest
+    let mut hasher = Blake2b512::new(); // 64-byte digest
     hasher.update(SS58_PRE);
     hasher.update(body);
     let digest = hasher.finalize();

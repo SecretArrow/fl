@@ -199,7 +199,7 @@ struct ChoiceWire {
     message: Option<MessageWire>,
 }
 
-#[derive(Debug, Deserialize, Default)]
+#[derive(Debug, Clone, Deserialize, Default)]
 struct MessageWire {
     #[serde(default)]
     content: String,

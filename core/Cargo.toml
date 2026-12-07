@@ -22,11 +22,9 @@ blake2 = "0.10"
 bs58 = { version = "0.5", features = ["check"] }
 twox-hash = "2"
 sha2 = "0.10"
-pbkdf2 = { version = "0.12", default-features = false }
-hmac = "0.12"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
 rand = "0.8"
 hex = "0.4"
-thiserror = "2"
 
 [dev-dependencies]
 assert_matches = "1"
