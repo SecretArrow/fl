@@ -240,7 +240,7 @@ fun FlRoot(
                     entry<HomeKey> { HomeScreen(nav) }
                     entry<WalletKey> { WalletScreen(nav) }
                     entry<AirdropKey> { AirdropScreen(nav) }
-                    entry<StatsKey> { StatsScreen(nav) }
+                    entry<StatsKey> { StatsScreen() }
                     entry<AiKey> { AiChatScreen(nav) }
                     entry<GuideKey> { GuideScreen(nav) }
                     entry<SettingsKey> { SettingsScreen(nav) }

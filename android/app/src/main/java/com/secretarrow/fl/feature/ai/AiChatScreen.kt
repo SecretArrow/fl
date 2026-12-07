@@ -136,7 +136,6 @@ fun AiChatScreen(nav: Nav) {
                     expanded = sessionsOpen,
                     onDismiss = { sessionsOpen = false },
                     sessions = state.sessions,
-                    activeSessionId = state.activeSessionId,
                     onSelect = {
                         viewModel.selectSession(it)
                         sessionsOpen = false
@@ -254,7 +253,6 @@ private fun SessionMenu(
     expanded: Boolean,
     onDismiss: () -> Unit,
     sessions: List<ChatSession>,
-    activeSessionId: String?,
     onSelect: (String) -> Unit,
     onDelete: (String) -> Unit,
 ) {

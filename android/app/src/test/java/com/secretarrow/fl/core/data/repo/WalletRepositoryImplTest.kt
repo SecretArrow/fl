@@ -1,9 +1,7 @@
 package com.secretarrow.fl.core.data.repo
 
-import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.test.core.app.ApplicationProvider
 import com.secretarrow.fl.core.crypto.CryptoVault
 import com.secretarrow.fl.core.rust.FlCoreException
 import com.secretarrow.fl.testing.FakeCryptoVault
@@ -33,7 +31,6 @@ class WalletRepositoryImplTest {
 
     @Before
     fun setUp() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
         bridge = FakeFlCoreBridge()
         vault = FakeCryptoVault()
         dataStore = newTestDataStore("wallet")

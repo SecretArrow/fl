@@ -73,7 +73,7 @@ class StatsViewModelTest {
     @Test
     fun `a failed refresh without a message falls back to a generic error`() =
         runTest {
-            statsRepo.refreshImpl = { throw RuntimeException() }
+            statsRepo.refreshImpl = { throw IllegalStateException() }
             val vm = StatsViewModel(statsRepo)
             collectInBackground(vm)
 
@@ -85,7 +85,7 @@ class StatsViewModelTest {
     @Test
     fun `a blank error message is replaced by the generic error`() =
         runTest {
-            statsRepo.refreshImpl = { throw RuntimeException(" ") }
+            statsRepo.refreshImpl = { throw IllegalStateException(" ") }
             val vm = StatsViewModel(statsRepo)
             collectInBackground(vm)
 

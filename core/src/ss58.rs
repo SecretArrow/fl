@@ -84,11 +84,14 @@ fn ss58_checksum(body: &[u8]) -> [u8; 2] {
 }
 
 /// SS58 format prefix bytes (1 byte for 0..=63, 2 bytes for 64..=16383).
+/// Two-byte form per the SS58 registry spec: first byte is
+/// `0b0100_0000 | (format >> 8)`, second byte `format & 0xff` — i.e. the
+/// format is the 14 low bits of the big-endian 2-byte value.
 fn format_prefix(format: u16) -> [u8; 2] {
     if format < 64 {
         [format as u8, 0]
     } else {
-        [(format as u8 & 0x3f) | 0x40, ((format >> 6) as u8) & 0x3f]
+        [((format >> 8) as u8) | 0x40, (format & 0xff) as u8]
     }
 }
 
@@ -106,7 +109,7 @@ fn decode_format(prefix: &[u8]) -> u16 {
     if prefix.len() == 1 {
         u16::from(prefix[0])
     } else {
-        u16::from(prefix[0] & 0x3f) | (u16::from(prefix[1] & 0x3f) << 6)
+        (u16::from(prefix[0] & 0x3f) << 8) | u16::from(prefix[1])
     }
 }
 

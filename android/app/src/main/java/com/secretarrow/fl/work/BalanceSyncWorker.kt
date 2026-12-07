@@ -5,7 +5,6 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.secretarrow.fl.core.data.repo.SettingsRepository
-import com.secretarrow.fl.core.data.repo.StatsRepository
 import com.secretarrow.fl.core.data.repo.WalletRepository
 import com.secretarrow.fl.core.notifications.Notifier
 import dagger.assisted.Assisted
@@ -25,7 +24,6 @@ class BalanceSyncWorker
         @Assisted appContext: Context,
         @Assisted params: WorkerParameters,
         private val walletRepo: WalletRepository,
-        statsRepo: StatsRepository,
         private val notifier: Notifier,
         private val settingsRepo: SettingsRepository,
     ) : CoroutineWorker(appContext, params) {

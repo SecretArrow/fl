@@ -63,8 +63,9 @@ class StatsRepositoryImpl
                 val fresh: NetworkStats
                 try {
                     fresh = bridge.networkStats()
+                } catch (ce: CancellationException) {
+                    throw ce
                 } catch (t: Throwable) {
-                    if (t is CancellationException) throw t
                     // Keep the cache when we have one and surface the network error to the caller.
                     if (readCachedStats() != null) throw t
                     // No cache at all: persist the bundled snapshot so the UI has data to show.

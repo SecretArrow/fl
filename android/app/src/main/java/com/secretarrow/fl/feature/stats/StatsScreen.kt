@@ -44,12 +44,11 @@ import com.secretarrow.fl.core.designsystem.InlineBanner
 import com.secretarrow.fl.core.designsystem.LoadingState
 import com.secretarrow.fl.core.designsystem.SectionHeader
 import com.secretarrow.fl.core.designsystem.StatCard
-import com.secretarrow.fl.nav.Nav
 import java.util.Locale
 
 /** Network stats + miner leaderboard (community-sourced, flopmesh). */
 @Composable
-fun StatsScreen(nav: Nav) {
+fun StatsScreen() {
     val viewModel: StatsViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 

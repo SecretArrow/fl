@@ -149,11 +149,11 @@ class AiRepositoryImpl
             withContext(Dispatchers.IO) {
                 val active =
                     currentActiveConfig()
-                        ?: throw IllegalStateException("No AI provider configured")
+                        ?: error("No AI provider configured")
                 val session =
                     decodeSessions(dataStore.data.first()[AiRepoKeys.SESSIONS])
                         .firstOrNull { it.id == sessionId }
-                        ?: throw IllegalStateException("Chat session not found")
+                        ?: error("Chat session not found")
                 val history = session.messages.filter { it.role != AiRole.System }
                 val systemPrompt = buildSystemPrompt()
                 val result =

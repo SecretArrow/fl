@@ -139,7 +139,7 @@ class WorkersTest {
         runTest {
             val worker =
                 workerOf { ctx, params ->
-                    StatsSyncWorker(ctx, params, walletRepo, statsRepo, notifier, settingsRepo)
+                    StatsSyncWorker(ctx, params, statsRepo, notifier, settingsRepo)
                 }
 
             val result = worker.doWork()
@@ -154,7 +154,7 @@ class WorkersTest {
             statsRepo.refreshImpl = { throw networkError() }
             val worker =
                 workerOf { ctx, params ->
-                    StatsSyncWorker(ctx, params, walletRepo, statsRepo, notifier, settingsRepo)
+                    StatsSyncWorker(ctx, params, statsRepo, notifier, settingsRepo)
                 }
 
             val result = worker.doWork()
@@ -168,7 +168,7 @@ class WorkersTest {
             statsRepo.refreshImpl = { throw IllegalStateException("corrupt cache") }
             val worker =
                 workerOf { ctx, params ->
-                    StatsSyncWorker(ctx, params, walletRepo, statsRepo, notifier, settingsRepo)
+                    StatsSyncWorker(ctx, params, statsRepo, notifier, settingsRepo)
                 }
 
             val result = worker.doWork()
@@ -190,7 +190,7 @@ class WorkersTest {
                 )
             val worker =
                 workerOf { ctx, params ->
-                    BalanceSyncWorker(ctx, params, walletRepo, statsRepo, notifier, settingsRepo)
+                    BalanceSyncWorker(ctx, params, walletRepo, notifier, settingsRepo)
                 }
 
             val result = worker.doWork()
@@ -204,7 +204,7 @@ class WorkersTest {
         runTest {
             val worker =
                 workerOf { ctx, params ->
-                    BalanceSyncWorker(ctx, params, walletRepo, statsRepo, notifier, settingsRepo)
+                    BalanceSyncWorker(ctx, params, walletRepo, notifier, settingsRepo)
                 }
 
             val result = worker.doWork()
@@ -220,7 +220,7 @@ class WorkersTest {
             walletRepo.refreshBalanceError = networkError()
             val worker =
                 workerOf { ctx, params ->
-                    BalanceSyncWorker(ctx, params, walletRepo, statsRepo, notifier, settingsRepo)
+                    BalanceSyncWorker(ctx, params, walletRepo, notifier, settingsRepo)
                 }
 
             val result = worker.doWork()
@@ -235,7 +235,7 @@ class WorkersTest {
             walletRepo.refreshBalanceError = IllegalStateException("account rejected")
             val worker =
                 workerOf { ctx, params ->
-                    BalanceSyncWorker(ctx, params, walletRepo, statsRepo, notifier, settingsRepo)
+                    BalanceSyncWorker(ctx, params, walletRepo, notifier, settingsRepo)
                 }
 
             val result = worker.doWork()

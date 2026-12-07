@@ -85,12 +85,6 @@ class RustFlCoreBridge
     constructor() : FlCoreBridge {
         private suspend fun <T> call(block: () -> T): T = withContext(Dispatchers.IO) { block() }
 
-        private inline fun <reified T> decode(result: String): T {
-            val env = json.decodeFromString<Envelope>(result)
-            if (!env.ok) throw FlCoreException(env.error ?: "Unknown core error")
-            return json.decodeFromString<T>(result)
-        }
-
         override suspend fun version(): CoreVersion =
             call {
                 val r = json.decodeFromString<CoreVersionPayload>(FlCore.nativeVersion())
