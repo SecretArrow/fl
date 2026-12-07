@@ -1,6 +1,7 @@
 package com.secretarrow.fl.feature.airdrop
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -160,8 +161,9 @@ class AirdropScreenTest {
 
         composeRule
             .onNodeWithTag("airdrop_list")
-            .performScrollToNode(hasText("Klaim FLOP testnet pertama Anda dari faucet"))
-        composeRule.onNodeWithText("Klaim FLOP testnet pertama Anda dari faucet").performClick()
+            .performScrollToNode(hasTestTag("task_done_klaim-faucet"))
+        // The toggle lives on the checkbox, not the title text.
+        composeRule.onNodeWithTag("task_done_klaim-faucet").performClick()
 
         composeRule.waitUntil(5_000) { fakeAirdrop.setDoneCalls.isNotEmpty() }
         assertEquals(listOf("klaim-faucet" to true), fakeAirdrop.setDoneCalls)

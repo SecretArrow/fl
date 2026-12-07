@@ -201,7 +201,11 @@ private fun TaskCard(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.Top) {
-            Checkbox(checked = item.done, onCheckedChange = onToggle)
+            Checkbox(
+                checked = item.done,
+                onCheckedChange = onToggle,
+                modifier = Modifier.testTag("task_done_${item.task.id}"),
+            )
             Column(
                 modifier = Modifier.padding(top = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
