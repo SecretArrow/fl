@@ -1,11 +1,14 @@
 package com.secretarrow.fl.feature.airdrop
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import com.secretarrow.fl.core.crypto.CryptoVault
 import com.secretarrow.fl.core.data.model.TaskState
 import com.secretarrow.fl.core.data.repo.AiRepository
@@ -122,7 +125,11 @@ class AirdropScreenTest {
             composeRule.onAllNodesWithText("1 of 2 tasks done", substring = true).fetchSemanticsNodes().isNotEmpty(),
         )
         waitForText("Buat dompet khusus untuk FLOP testnet")
-        waitForText("Klaim FLOP testnet pertama Anda dari faucet")
+        // The task list is a LazyColumn: scroll it so the second task is composed.
+        composeRule
+            .onNodeWithTag("airdrop_list")
+            .performScrollToNode(hasText("Klaim FLOP testnet pertama Anda dari faucet"))
+        composeRule.onNodeWithText("Klaim FLOP testnet pertama Anda dari faucet").assertIsDisplayed()
     }
 
     @Test
@@ -151,7 +158,9 @@ class AirdropScreenTest {
     fun airdropScreen_togglingATaskCheckboxCallsTheRepository() {
         composeRule.setContent { FlTheme { AirdropScreen(nav) } }
 
-        waitForText("Klaim FLOP testnet pertama Anda dari faucet")
+        composeRule
+            .onNodeWithTag("airdrop_list")
+            .performScrollToNode(hasText("Klaim FLOP testnet pertama Anda dari faucet"))
         composeRule.onNodeWithText("Klaim FLOP testnet pertama Anda dari faucet").performClick()
 
         composeRule.waitUntil(5_000) { fakeAirdrop.setDoneCalls.isNotEmpty() }

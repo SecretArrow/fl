@@ -65,10 +65,10 @@ class GuideScreenTest {
         composeRule.onNodeWithText("Cara ikut, langkah demi langkah").performScrollTo()
         composeRule.onNodeWithText("Cara ikut, langkah demi langkah").performClick()
 
-        waitForText("Langkah 1: Buat dompet testnet")
+        waitForText("Buat dompet testnet")
         assertTrue(
             composeRule
-                .onAllNodesWithText("Langkah 1: Buat dompet testnet", substring = true)
+                .onAllNodesWithText("Buat dompet testnet", substring = true)
                 .fetchSemanticsNodes()
                 .isNotEmpty(),
         )

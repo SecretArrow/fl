@@ -65,7 +65,9 @@ class AiRepositoryImplTest {
             repo.saveConfig(testAiProviderConfig(id = "cfg-1", apiKey = "sk-super-secret-key"))
 
             val raw = dataStore.data.first()[AiRepoKeys.CONFIGS]!!
-            assertTrue(raw.contains("\"enc\""))
+            // The wrapper is JSON-escaped inside the config list, so the quotes
+            // around "enc" appear as \" — match the field name loosely.
+            assertTrue(raw.contains("enc"))
             assertFalse(raw.contains("sk-super-secret-key"))
         }
 

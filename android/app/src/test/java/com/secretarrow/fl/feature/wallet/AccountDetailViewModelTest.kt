@@ -111,6 +111,7 @@ class AccountDetailViewModelTest {
             assertEquals(listOf("acc-1"), walletRepo.revealMnemonicCalls)
 
             vm.onSeedHoldEnded()
+            advanceUntilIdle()
 
             val cleared = content(vm)
             assertFalse(cleared.seedVisible)
