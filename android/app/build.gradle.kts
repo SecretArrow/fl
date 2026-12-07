@@ -132,7 +132,6 @@ dependencies {
 
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
-    implementation(libs.navigation3.adaptive)
 
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
