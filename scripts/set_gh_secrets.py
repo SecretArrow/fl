@@ -70,7 +70,7 @@ def main():
     box = SealedBox(PublicKey(base64.b64decode(pk["key"])))
     ok = True
     for name in names:
-        sealed = box.seal(values[name].encode())
+        sealed = box.encrypt(values[name].encode())
         body = {
             "encrypted_value": base64.b64encode(sealed).decode(),
             "key_id": pk["key_id"],
