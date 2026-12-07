@@ -13,7 +13,7 @@ jobs:
     # images ship without /dev/kvm, where the emulator refuses -accel off.
     # Public repo => macOS minutes are free. arm64 system image matches the
     # arm64 runner, so the Rust core is built for arm64-v8a.
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
