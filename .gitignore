@@ -1,2 +1,30 @@
-skills/
+# Build outputs
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties
+android/app/src/main/jniLibs/
+core/target/
+core/**/target/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
 node_modules/
+dist/
+*.apk
+*.aab
+*.so
+
+# Signing material stays in android/signing (password-protected zip), never raw keystores
+*.jks
+*.keystore
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+.cxx/
+
+# Secrets — never commit tokens or passwords
+.env
+*.env
+secrets.*

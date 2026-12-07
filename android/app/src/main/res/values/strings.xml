@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">FL Toolkit</string>
+    <string name="app_name_long">FL — FLOP Network Airdrop Toolkit</string>
+
+    <!-- Notification channels -->
+    <string name="channel_reminders">Session reminders</string>
+    <string name="channel_reminders_desc">Daily reminder to run your testnet inference session</string>
+    <string name="channel_faucet">Faucet</string>
+    <string name="channel_faucet_desc">Faucet refill availability and cooldown updates</string>
+    <string name="channel_alerts">Airdrop alerts</string>
+    <string name="channel_alerts_desc">Important airdrop milestones such as the snapshot window</string>
+    <string name="channel_sync">Background sync</string>
+    <string name="channel_sync_desc">Silent updates of balances and network stats</string>
+
+    <!-- Notification texts -->
+    <string name="notif_daily_title">Time for your FLOP session</string>
+    <string name="notif_daily_text">Run genuine inference on the testnet today to keep earning Agent vouchers.</string>
+    <string name="notif_faucet_title">Faucet refill available</string>
+    <string name="notif_faucet_text">Your 24h faucet window has reset — claim your refill and fund real inference.</string>
+    <string name="notif_snapshot_title">Snapshot window approaching</string>
+    <string name="notif_snapshot_text">The FLOP testnet snapshot is expected in about %1$d days. Make sure every task is done.</string>
+</resources>

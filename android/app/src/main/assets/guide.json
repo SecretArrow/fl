@@ -1,0 +1,12 @@
+{
+  "updatedAt": "2026-12-07",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Getting started",
+      "intro": "Placeholder section — full content lands from docs/content/guide.json.",
+      "steps": [{ "title": "Step one", "body": "Placeholder body.", "links": [] }],
+      "links": []
+    }
+  ]
+}

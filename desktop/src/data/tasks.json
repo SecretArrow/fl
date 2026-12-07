@@ -1,0 +1,14 @@
+{
+  "updatedAt": "2026-12-07",
+  "tasks": [
+    {
+      "id": "setup-wallet",
+      "category": "Setup",
+      "title": "Create a dedicated FLOP testnet wallet",
+      "description": "Generate or import a Substrate (SS58) wallet used only for the FLOP testnet.",
+      "detail": null,
+      "links": [{ "label": "Official links", "url": "https://flop.finance/official" }],
+      "difficulty": "Easy"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "identifier": "default",
+  "description": "Default capability for the FL Toolkit main window. Custom app commands are always allowed; the plugin permissions cover direct plugin IPC (the app normally goes through its own open_external / notif_* commands).",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "opener:default",
+    "notification:default"
+  ]
+}
