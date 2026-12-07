@@ -28,3 +28,6 @@ dist/
 .env
 *.env
 secrets.*
+
+# Local deliverables (not part of the repo)
+download/
