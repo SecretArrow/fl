@@ -2,12 +2,157 @@
   "updatedAt": "2026-12-07",
   "tasks": [
     {
-      "id": "setup-wallet",
+      "id": "buat-dompet",
       "category": "Setup",
-      "title": "Create a dedicated FLOP testnet wallet",
-      "description": "Generate or import a Substrate (SS58) wallet used only for the FLOP testnet.",
-      "detail": null,
-      "links": [{ "label": "Official links", "url": "https://flop.finance/official" }],
+      "title": "Buat dompet khusus untuk FLOP testnet",
+      "description": "Buka tab Wallet, ketuk \"Create wallet\", pilih frasa 12 atau 24 kata, lalu beri nama akun. Alamat SS58 yang muncul dipakai untuk seluruh aktivitas airdrop Anda.",
+      "detail": "Pakai satu dompet khusus untuk FLOP testnet supaya riwayat aktivitasnya rapi dan mudah Anda pantau sendiri.",
+      "links": [],
+      "difficulty": "Easy"
+    },
+    {
+      "id": "cadangkan-seed-phrase",
+      "category": "Setup",
+      "title": "Cadangkan seed phrase di luar ponsel",
+      "description": "Di langkah \"Back up your recovery phrase\", tulis semua kata ke kertas, simpan di tempat yang aman, lalu ketuk \"I saved it\".",
+      "detail": "Seed phrase adalah satu-satunya cara memulihkan dompet. Pastikan tidak ada orang lain yang melihat layar Anda saat menyalinnya.",
+      "links": [],
+      "difficulty": "Medium"
+    },
+    {
+      "id": "impor-dompet",
+      "category": "Setup",
+      "title": "Impor dompet Substrate yang sudah Anda miliki",
+      "description": "Buka tab Wallet, ketuk \"Import wallet\", lalu masukkan recovery phrase 12 atau 24 kata Anda untuk memakai alamat SS58 yang sudah ada.",
+      "detail": "Alamat hasil impor langsung siap dipakai untuk klaim faucet, transaksi testnet, dan dipantau lewat penjelajah blok.",
+      "links": [],
+      "difficulty": "Easy"
+    },
+    {
+      "id": "klaim-faucet-pertama",
+      "category": "Setup",
+      "title": "Klaim FLOP testnet pertama Anda dari faucet",
+      "description": "Di tab Wallet ketuk \"Claim from faucet\". Kalau klaimnya harus diselesaikan lewat web, tombol \"Open web faucet\" akan membuka faucet resmi.",
+      "detail": "Setelah klaim masuk, ketuk \"Refresh balance\" di detail akun untuk melihat saldo \"Free FLOP\" Anda.",
+      "links": [
+        { "label": "Buka faucet resmi", "url": "https://faucet.flop.network" }
+      ],
+      "difficulty": "Easy"
+    },
+    {
+      "id": "transaksi-pertama",
+      "category": "Setup",
+      "title": "Tuntaskan transaksi testnet pertama Anda",
+      "description": "Gunakan FLOP hasil klaim untuk aktivitas on-chain yang sungguhan, misalnya inferensi AI, lalu pantau perubahan saldo dan nonce di detail akun.",
+      "detail": "Tekan \"View on explorer\" di detail akun untuk memverifikasi transaksi Anda di testnet.flopscan.io. Transaksi melingkar atau simulasi tidak pernah dihitung.",
+      "links": [
+        { "label": "Buka explorer", "url": "https://testnet.flopscan.io" }
+      ],
+      "difficulty": "Medium"
+    },
+    {
+      "id": "rutin-faucet",
+      "category": "Daily",
+      "title": "Klaim faucet setiap hari dengan disiplin cooldown",
+      "description": "Cooldown faucet berlangsung 24 jam (86.400 detik) dengan batas 10 FLOP per 24 jam. Nyalakan \"Faucet reminders\" di Pengaturan agar tidak melewatkannya.",
+      "detail": "Kartu Faucet di layar Home selalu menampilkan status, sisa kap harian, dan sisa waktu cooldown Anda.",
+      "links": [
+        { "label": "Buka faucet resmi", "url": "https://faucet.flop.network" }
+      ],
+      "difficulty": "Easy"
+    },
+    {
+      "id": "belanja-inferensi",
+      "category": "Daily",
+      "title": "Belanjakan FLOP untuk inferensi AI yang sungguhan",
+      "description": "Refill faucet hanya terbuka lewat penggunaan asli: pengeluaran inferensi yang sudah settle membuka refill 10 FLOP, dengan batas 10 FLOP per 24 jam.",
+      "detail": "Nilai minimal pengeluaran yang berlaku tampil di kartu Faucet. Wash-spending dilarang on-chain; transaksi melingkar atau simulasi tidak pernah dihitung dan bisa membuat akun ditandai.",
+      "links": [],
+      "difficulty": "Hard"
+    },
+    {
+      "id": "cek-statistik",
+      "category": "Daily",
+      "title": "Pantau head block dan miner di tab Stats",
+      "description": "Ketuk ikon segarkan di tab Stats untuk memuat head block, ready miners, fee multiplier, min escrow, serta papan peringkat miner komunitas.",
+      "detail": "Saat perangkat sedang offline, tab Stats menampilkan snapshot tersimpan hingga koneksi kembali.",
+      "links": [
+        { "label": "Data miner (flopmesh)", "url": "https://flopmesh.com" }
+      ],
+      "difficulty": "Easy"
+    },
+    {
+      "id": "tanya-fl-assistant",
+      "category": "Daily",
+      "title": "Tanya FL Assistant satu hal setiap hari",
+      "description": "Buka tab AI dan ajukan pertanyaan soal faucet, miner, atau cara aman mengikuti airdrop; asisten mengetahui progres tugas dan status faucet Anda.",
+      "detail": "Pertama kali Anda perlu memilih penyedia AI di Pengaturan (endpoint kompatibel OpenAI, misalnya OpenRouter atau NVIDIA NIM); API key Anda disimpan terenkripsi di perangkat.",
+      "links": [],
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pahami-planck",
+      "category": "Advanced",
+      "title": "Pahami satuan planck",
+      "description": "1 FLOP = 10^18 planck; token FLOP memakai 18 desimal seperti umumnya jaringan Substrate.",
+      "detail": "Anda tidak perlu menghitung sendiri: saldo planck otomatis dikonversi ke FLOP di layar Home, tab Wallet, dan detail akun.",
+      "links": [],
+      "difficulty": "Medium"
+    },
+    {
+      "id": "baca-panduan",
+      "category": "Advanced",
+      "title": "Tuntaskan lima bagian panduan di layar Panduan",
+      "description": "Baca dari awal sampai akhir: pengenalan FLOP Network dan airdrop genesis, langkah ikut, aturan anti-sybil, linimasa snapshot, hingga FAQ keamanan seed phrase.",
+      "detail": "Gunakan tombol \"Open guide\" di layar Home; materi yang sama juga menjadi rujukan FL Assistant saat menjawab pertanyaan Anda.",
+      "links": [],
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pantau-snapshot",
+      "category": "Advanced",
+      "title": "Pantau hitung mundur snapshot di layar Home",
+      "description": "Kartu \"Genesis snapshot\" menghitung mundur menuju sekitar akhir Februari 2027; selesaikan seluruh tugas dan jaga dompet tetap aktif sebelum jendelanya tertutup.",
+      "detail": "Nyalakan \"Snapshot alerts\" di Pengaturan supaya Anda menerima peringatan saat tanggal snapshot makin dekat; genesis diharapkan pada Q1 2027.",
+      "links": [],
+      "difficulty": "Medium"
+    },
+    {
+      "id": "kenali-miner",
+      "category": "Advanced",
+      "title": "Kenali miner dan pasar GPU di tab Stats",
+      "description": "Papan peringkat menampilkan miner yang siap melayani inferensi beserta modelnya, latensi, dan jumlah pekerjaan yang sedang berjalan.",
+      "detail": "Tile \"GPUs (H100e)\" dan \"GPU providers\" merangkum kapasitas GPU yang diketahui komunitas; angkanya paling akurat saat perangkat daring.",
+      "links": [
+        { "label": "Pasar GPU FLOP", "url": "https://gpus.flop.finance" }
+      ],
+      "difficulty": "Medium"
+    },
+    {
+      "id": "jaga-seed-phrase",
+      "category": "Safety",
+      "title": "Jangan pernah membagikan seed phrase",
+      "description": "Tidak ada pihak sah yang akan meminta seed phrase Anda, termasuk tim FLOP maupun FL Assistant; setiap permintaan seperti itu pasti penipuan.",
+      "detail": "Seed phrase tidak pernah dikirim ke server mana pun dan tersimpan terenkripsi lewat Android Keystore di perangkat Anda.",
+      "links": [],
+      "difficulty": "Easy"
+    },
+    {
+      "id": "waspadai-penipuan",
+      "category": "Safety",
+      "title": "Waspadai token FLOP palsu dan kanal tidak resmi",
+      "description": "Belum ada token FLOP yang dijual; setiap \"FLOP\" yang ditawarkan hari ini adalah penipuan, dan tidak ada Discord atau Telegram resmi.",
+      "detail": "FL Toolkit adalah aplikasi pembantu komunitas yang independen, bukan produk resmi FLOP Labs; jangan percaya pesan pribadi yang mengaku tim resmi.",
+      "links": [],
+      "difficulty": "Easy"
+    },
+    {
+      "id": "kunci-aplikasi",
+      "category": "Safety",
+      "title": "Aktifkan app lock untuk melindungi dompet",
+      "description": "Buka Pengaturan, bagian Security, lalu nyalakan \"App lock\" agar saldo, tugas, dan seed phrase terlindungi bila ponsel dipakai orang lain.",
+      "detail": "App lock memakai kunci layar atau biometrik perangkat Anda dan menjadi lapisan kedua di atas enkripsi Keystore.",
+      "links": [],
       "difficulty": "Easy"
     }
   ]

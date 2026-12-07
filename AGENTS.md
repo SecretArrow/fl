@@ -1,19 +1,17 @@
 # FL — Contribution & Development Policy
 
-This repo contains **two front-ends over one shared Rust core**:
+This repo contains **one Android app over a shared Rust core**:
 
 | Folder | Engine | Ships as |
 | --- | --- | --- |
 | `android/` | Kotlin + Jetpack Compose (Navigation 3, Material 3), Rust via JNI (`libflcore.so`) | Signed APK, split per ABI |
-| `desktop/` | Tauri v2 (Rust backend links `core/` directly, no build-step web frontend) | `.deb`, `.AppImage`, `.exe` (NSIS) |
-| `core/` | Pure Rust crate (`flcore`) shared by both | library |
+| `core/` | Pure Rust crate (`flcore`) backing the Android app | library |
 
 ## Non-negotiable rules
 
-1. **Every feature is implemented on BOTH platforms** unless it is technically
-   impossible on one engine (e.g. Android biometric unlock). If you implement it
-   on one side only, open an issue titled `parity: <feature>` and say why.
-   Feature logic belongs in `core/` whenever it is reusable.
+1. **Android is the only shipped front-end.** Reusable feature logic belongs in
+   `core/` (Rust) and reaches Kotlin only through the JNI bridge; UI-only
+   logic stays in `android/`.
 2. **No local builds. Ever.** All builds, tests and releases happen through
    GitHub Actions (`.github/workflows/`). Reason: reproducibility + signing.
    You may run `cargo fmt`/`ktlint` locally if you have the tools, but the
@@ -26,11 +24,11 @@ This repo contains **two front-ends over one shared Rust core**:
 5. **Security:** seed phrases and API keys are encrypted at rest (Android
    Keystore / OS keychain). Never log secrets. Never commit keystores, tokens
    or passwords (`.gitignore` blocks `*.jks`, `.env`).
-6. **HTTP**: always send the latest stable Chrome UA (`UA_CHROME_ANDROID` /
-   `UA_CHROME_DESKTOP` in `core/src/lib.rs`). Bump both when a new stable ships.
-7. **Version bumps**: update `android/app/build.gradle.kts` version and
-   `desktop/src-tauri/tauri.conf.json` + Cargo versions together; releases are
-   cut by pushing a `vX.Y.Z` tag (CI signs and publishes).
+6. **HTTP**: always send the latest stable Chrome Android UA
+   (`UA_CHROME_ANDROID` in `core/src/lib.rs`). Bump it when a new stable ships.
+7. **Version bumps**: update `android/app/build.gradle.kts` version and the
+   `core/` Cargo version together; releases are cut by pushing a `vX.Y.Z` tag
+   (CI signs and publishes).
 
 ## Layout cheatsheet
 
@@ -39,19 +37,18 @@ This repo contains **two front-ends over one shared Rust core**:
   `FlCoreBridge.kt` (JSON envelope — field names are the wire format).
 - Shared data models: `android/.../core/data/model/Models.kt`.
 - Bundled content (`tasks.json`, `guide.json`, `stats_fallback.json`) lives in
-  `docs/content/` and is copied into `android/app/src/main/assets/` and
-  `desktop/src/` — regenerate both copies together.
+  `docs/content/` and is copied into `android/app/src/main/assets/` —
+  regenerate that copy together with the source.
 
 ## CI/CD (see `.github/workflows/`)
 
-- `rust-ci.yml` — fmt + clippy + `cargo test` for `core/` and the desktop backend.
+- `rust-ci.yml` — fmt + clippy + `cargo test` for `core/`.
 - `android-ci.yml` — ktlint, detekt, Android Lint, Robolectric unit+UI tests,
   debug build (with Rust `.so` for all ABIs).
 - `android-e2e.yml` — instrumented tests on an API 34 emulator (push to main).
-- `desktop-ci.yml` — desktop build + tests on Linux.
 - `release.yml` — on tag `v*`: unzips `android/signing/key-sign-apk.zip`
   (password in secret `FL_KEYSIGN_ZIP_PASSWORD`), signs per-ABI split APKs,
-  builds desktop bundles, publishes a GitHub Release.
+  publishes a GitHub Release.
 - `auto-fix.yml` — formatters (cargo fmt, ktlint -F) push a `[autofix]` commit.
 
 ## Airdrop context

@@ -107,9 +107,11 @@ fn decode_format(prefix: &[u8]) -> u16 {
 mod tests {
     use super::*;
 
-    /// Substrate //Alice sr25519 public key (raw 32-zero-byte seed). Note:
-    /// byte 3 is `c7` — the widely-quoted `d43593a7…` variant is a typo;
-    /// decoding the canonical Alice address 5GrwvaEF… yields `d43593c7…`.
+    /// Substrate //Alice sr25519 public key (the DEV_PHRASE + `//Alice` hard
+    /// derivation, decoded from the canonical address — NOT the 32-zero-byte
+    /// mini secret, which expands differently). Note: byte 3 is `c7` — the
+    /// widely-quoted `d43593a7…` variant is a typo; decoding the canonical
+    /// Alice address 5GrwvaEF… yields `d43593c7…`.
     const ALICE_PUB: [u8; 32] = [
         0xd4, 0x35, 0x93, 0xc7, 0x15, 0xfd, 0xd3, 0x1c, 0x61, 0x14, 0x1a, 0xbd, 0x04, 0xa9,
         0x9f, 0xd6, 0x82, 0x2c, 0x85, 0x58, 0x85, 0x4c, 0xcd, 0xe3, 0x9a, 0x56, 0x84, 0xe7,

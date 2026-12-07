@@ -1,0 +1,156 @@
+{
+  "updatedAt": "2026-12-07",
+  "sections": [
+    {
+      "id": "tentang-flop",
+      "title": "Apa itu FLOP Network dan airdrop genesis?",
+      "intro": "FLOP Network saat ini berjalan sebagai testnet publik: dompet Substrate (alamat SS58) menerima token FLOP testnet dari faucet, dan GPU miner melayani inferensi AI dengan escrow. Airdrop genesis adalah pembagian reward bagi peserta testnet yang aktif secara jujur. Snapshot aktivitas diharapkan sekitar akhir Februari 2027 dan genesis pada kuartal pertama 2027. FL Toolkit, aplikasi ini, hanyalah pembantu komunitas yang independen dan bukan produk resmi FLOP Labs.",
+      "steps": [
+        {
+          "title": "Jaringan testnet untuk AI",
+          "body": "FLOP testnet memakai alamat SS58 (format Substrate) dan token FLOP dengan 18 desimal, jadi 1 FLOP = 10^18 planck. GPU miner menghidupkan jaringan dengan melayani inferensi model, dan yang dihitung untuk airdrop adalah penggunaan yang sungguhan: transaksi nyata, inferensi nyata, dan partisipasi nyata. Semua aktivitas Anda tercatat on-chain dan bisa diperiksa siapa saja lewat penjelajah blok.",
+          "links": []
+        },
+        {
+          "title": "Apa itu airdrop genesis",
+          "body": "Airdrop genesis adalah reward untuk pengguna testnet yang aktif secara jujur sampai jendela snapshot ditutup. Hanya penggunaan asli yang dihitung; self-mining, wash-spending, dan bot farming dilarang on-chain, dan akun yang ditandai karena aktivitas itu kehilangan reward-nya. Karena itu selalu lebih baik melakukan sedikit aktivitas nyata setiap hari daripada banyak aktivitas palsu sekaligus.",
+          "links": []
+        },
+        {
+          "title": "Peran FL Toolkit dalam perjalanan Anda",
+          "body": "Aplikasi ini membantu Anda mengelola dompet, klaim faucet, memantau statistik jaringan, menuntaskan daftar tugas airdrop, dan menjawab pertanyaan lewat FL Assistant di tab AI. Seed phrase Anda tersimpan terenkripsi di perangkat lewat Android Keystore dan tidak pernah dikirim ke server mana pun. FL Toolkit tidak pernah meminta seed phrase dan tidak pernah menyarankan membeli token FLOP.",
+          "links": []
+        }
+      ],
+      "links": [
+        { "label": "Explorer testnet (testnet.flopscan.io)", "url": "https://testnet.flopscan.io" }
+      ]
+    },
+    {
+      "id": "cara-ikut",
+      "title": "Cara ikut, langkah demi langkah",
+      "intro": "Ikuti lima langkah berikut secara berurutan; semuanya bisa dikerjakan langsung dari aplikasi ini. Mulai dari membuat dompet, mencadangkan seed phrase, mengisi saldo lewat faucet, menuntaskan transaksi pertama, hingga menjaga ritme harian menjelang snapshot.",
+      "steps": [
+        {
+          "title": "Buat dompet testnet",
+          "body": "Buka tab Wallet, ketuk \"Create wallet\", pilih frasa 12 atau 24 kata, lalu beri nama akun. Alamat SS58 Anda langsung tampil di layar Home dan dipakai untuk semua aktivitas airdrop. Kalau Anda sudah punya dompet Substrate, cukup ketuk \"Import wallet\" dan masukkan recovery phrase-nya.",
+          "links": []
+        },
+        {
+          "title": "Cadangkan seed phrase",
+          "body": "Pada langkah \"Back up your recovery phrase\", tulis semua kata ke kertas dan simpan di tempat aman, jangan sekadar memotretnya, lalu ketuk \"I saved it\". Seed phrase adalah satu-satunya cara memulihkan dompet; tim FLOP tidak akan pernah memintanya. Untuk melihatnya kembali nanti, buka detail akun lalu tahan \"Hold to reveal recovery phrase\".",
+          "links": []
+        },
+        {
+          "title": "Isi saldo lewat faucet testnet",
+          "body": "Di tab Wallet ketuk \"Claim from faucet\"; sebagian klaim harus diselesaikan lewat web faucet resmi, dan tombol \"Open web faucet\" akan mengantarkan Anda ke sana. Faucet punya cooldown 24 jam (86.400 detik) dan batas 10 FLOP per 24 jam, jadi nyalakan \"Faucet reminders\" di Pengaturan agar tidak melewatkan jadwal klaim berikutnya.",
+          "links": [
+            { "label": "Faucet resmi (faucet.flop.network)", "url": "https://faucet.flop.network" }
+          ]
+        },
+        {
+          "title": "Tuntaskan transaksi pertama Anda",
+          "body": "Gunakan FLOP hasil klaim untuk aktivitas on-chain yang sungguhan, misalnya inferensi AI, bukan transaksi melingkar antar-dompet sendiri. Setelah itu buka detail akun: saldo \"Free FLOP\", \"Reserved FLOP\", dan nonce menunjukkan jejak aktivitas Anda, dan tombol \"View on explorer\" memverifikasinya di testnet.flopscan.io. Refill faucet berikutnya juga mengharuskan pengeluaran inferensi nyata yang sudah settle.",
+          "links": [
+            { "label": "Explorer testnet (testnet.flopscan.io)", "url": "https://testnet.flopscan.io" }
+          ]
+        },
+        {
+          "title": "Jaga ritme harian hingga snapshot",
+          "body": "Buka tab Airdrop setiap hari untuk mencentang tugas yang selesai, tab Stats untuk memantau head block dan miner, dan tab AI bila ada yang ingin ditanyakan. Selesaikan seluruh tugas sebelum jendela snapshot berakhir supaya jejak aktivitas Anda lengkap saat penghitungan reward genesis dilakukan.",
+          "links": []
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "aturan-anti-sybil",
+      "title": "Aturan dan larangan anti-sybil",
+      "intro": "Airdrop genesis hanya memberi reward untuk penggunaan yang jujur. Pelanggaran diperiksa on-chain, dan akun yang ditandai kehilangan reward-nya. Empat aturan berikut berlaku untuk semua peserta tanpa kecuali.",
+      "steps": [
+        {
+          "title": "Self-mining dilarang",
+          "body": "Voucher agent hanya berasal dari inferensi sungguhan, bukan dari menambang atau mengerjakan pekerjaan ke dompet-rompet yang Anda kendalikan sendiri. Aktivitas yang dibuat-buat untuk terlihat seperti permintaan nyata akan terbaca sebagai pola penyalahgunaan oleh pemeriksaan on-chain, dan akunnya didiskualifikasi dari pembagian reward.",
+          "links": []
+        },
+        {
+          "title": "Wash-spending tidak dihitung",
+          "body": "Transaksi melingkar atau simulasi tidak pernah dihitung untuk kelayakan voucher. Memutar FLOP antar-alamat milik sendiri bukan penggunaan nyata, betapapun banyaknya; yang dihitung adalah inferensi yang benar-benar terjadi dan menghasilkan kerja GPU yang sesungguhnya.",
+          "links": []
+        },
+        {
+          "title": "Pemecahan dompet (wallet splitting) dilarang",
+          "body": "Menyebarkan satu identitas ke banyak dompet untuk mengais voucher mendiskualifikasi seluruh alokasi Anda. Gunakan satu dompet utama secara konsisten untuk seluruh aktivitas testnet supaya jejak aktivitas Anda jujur dan mudah diverifikasi.",
+          "links": []
+        },
+        {
+          "title": "Mekanik refill faucet yang perlu dipatuhi",
+          "body": "Pengeluaran inferensi nyata yang sudah settle membuka refill 10 FLOP, dengan batas 10 FLOP per 24 jam dan cooldown 86.400 detik; nilai minimal pengeluaran yang sedang berlaku selalu tampil di kartu Faucet pada layar Home. Refill berikutnya tetap mengharuskan pengeluaran nyata, jadi mekanik ini tidak bisa diputar untuk menggandakan saldo. Manfaatkan cooldown untuk membangun ritme harian yang sehat: klaim, gunakan untuk inferensi, lalu ulangi besok.",
+          "links": []
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "linimasa-snapshot",
+      "title": "Linimasa menuju snapshot dan genesis",
+      "intro": "Aktivitas testnet sudah berjalan sekarang. Snapshot diharapkan sekitar akhir Februari 2027 dan genesis pada kuartal pertama 2027; hitung mundurnya bisa Anda lihat setiap hari di kartu \"Genesis snapshot\" pada layar Home.",
+      "steps": [
+        {
+          "title": "Sekarang hingga awal 2027: bangun jejak aktivitas",
+          "body": "Selesaikan semua tugas Setup sekali saja, lalu jaga ritme harian: klaim faucet sesuai cooldown, belanjakan FLOP untuk inferensi sungguhan, dan pantau statistik jaringan. Konsistensi kecil setiap hari membentuk jejak aktivitas yang jauh lebih bernilai daripada lonjakan aktivitas menjelang akhir.",
+          "links": []
+        },
+        {
+          "title": "Menjelang akhir Februari 2027: jendela snapshot",
+          "body": "Selesaikan seluruh daftar tugas dan pastikan dompet Anda tetap aktif sebelum jendela snapshot tertutup. Nyalakan \"Snapshot alerts\" di Pengaturan supaya aplikasi memperingatkan Anda saat tanggalnya makin dekat; hitung mundur berjalan otomatis di layar Home.",
+          "links": []
+        },
+        {
+          "title": "Q1 2027: genesis",
+          "body": "Genesis diharapkan terjadi pada kuartal pertama 2027 setelah snapshot diambil. Hasil snapshot menjadi dasar pembagian reward untuk peserta yang aktif secara jujur, jadi pastikan tidak ada aturan anti-sybil yang terlanggar hingga hari terakhir.",
+          "links": []
+        },
+        {
+          "title": "Jangan menunggu menit terakhir",
+          "body": "Penghitungan reward tidak bisa diulang setelah snapshot diambil. Buka tab Airdrop sekarang, centang tugas yang sudah selesai, dan sisakan waktu untuk memperbaiki yang belum selesai daripada berpacu dengan hitung mundur di minggu terakhir.",
+          "links": []
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "faq-keamanan",
+      "title": "FAQ keamanan seed phrase",
+      "intro": "Seed phrase (recovery phrase) adalah 12 atau 24 kata yang mengendalikan dompet Anda. Bagian ini menjawab pertanyaan yang paling sering muncul soal menyimpan dan menjaganya.",
+      "steps": [
+        {
+          "title": "Apa sebenarnya seed phrase itu?",
+          "body": "Seed phrase adalah kunci utama dompet Anda: siapa pun yang memilikinya bisa mengendalikan seluruh FLOP di alamat tersebut, di aplikasi mana pun. Di FL Toolkit frasa ini tersimpan terenkripsi lewat Android Keystore dan hanya bisa dilihat sambil menahan \"Hold to reveal recovery phrase\" di detail akun.",
+          "links": []
+        },
+        {
+          "title": "Bagaimana cara menyimpannya yang benar?",
+          "body": "Tulis kata-katanya di kertas dan simpan di tempat aman yang hanya Anda tahu; jangan menyimpannya sebagai foto atau catatan ponsel yang bisa ikut terbocor. Saat menyalinnya, pastikan tidak ada orang lain yang melihat layar Anda, lalu ketuk \"I saved it\" untuk menyelesaikan pembuatan dompet.",
+          "links": []
+        },
+        {
+          "title": "Bolehkah membagikannya untuk verifikasi?",
+          "body": "Tidak pernah. Tim FLOP tidak akan pernah meminta seed phrase Anda, FL Assistant tidak akan pernah memintanya, dan tidak ada proses resmi apa pun yang membutuhkannya. Setiap permintaan seperti itu, misalnya lewat pesan pribadi atau situs palsu, pasti penipuan.",
+          "links": []
+        },
+        {
+          "title": "Bagaimana kalau seed phrase hilang?",
+          "body": "Tidak ada tombol reset: tanpa seed phrase, dompet tidak bisa dipulihkan di perangkat mana pun. Menu hapus di bagian \"Danger zone\" hanya menghapus dompet dari perangkat ini, sedangkan dana on-chain tetap ada di alamatnya; satu-satunya jalan masuk kembali adalah frasa yang Anda cadangkan.",
+          "links": []
+        },
+        {
+          "title": "Dompet testnet saja, perlu diamankan?",
+          "body": "Perlu. Kebiasaan keamanan yang baik di testnet akan terbawa ke dompet mana pun yang Anda kelola nanti. Aktifkan \"App lock\" di bagian Security Pengaturan agar saldo, tugas, dan seed phrase terlindungi bila ponsel dipakai orang lain; kunci layar atau biometrik perangkat Anda menjadi lapisan pertahannya.",
+          "links": []
+        }
+      ],
+      "links": []
+    }
+  ]
+}

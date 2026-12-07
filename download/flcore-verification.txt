@@ -1,0 +1,58 @@
+=== 1. planck formatting table ===
+OK  planck=0 (0.000000000000000000 FLOP) -> '0' (expected '0')
+OK  planck=1 (0.000000000000000001 FLOP) -> '0' (expected '0')
+OK  planck=1000000000000000000 (1.000000000000000000 FLOP) -> '1' (expected '1')
+OK  planck=1500000000000000000 (1.500000000000000000 FLOP) -> '1.5' (expected '1.5')
+OK  planck=1623456789012345678 (1.623456789012345691 FLOP) -> '1.623456' (expected '1.623456')
+OK  planck=123456789012345678 (0.123456789012345677 FLOP) -> '0.123456' (expected '0.123456')
+OK  planck=100000000000000000 (0.100000000000000006 FLOP) -> '0.1' (expected '0.1')
+OK  planck=500000000000000000 (0.500000000000000000 FLOP) -> '0.5' (expected '0.5')
+OK  planck=1000500000000000000 (1.000499999999999945 FLOP) -> '1.0005' (expected '1.0005')
+OK  planck=1234567890000000000 (1.234567889999999890 FLOP) -> '1.234567' (expected '1.234567')
+OK  planck=123456789000000000000 (123.456789000000000556 FLOP) -> '123.456789' (expected '123.456789')
+OK  planck=1000000000000000001 (1.000000000000000000 FLOP) -> '1' (expected '1')
+OK  planck=2700000000000000000 (2.700000000000000178 FLOP) -> '2.7' (expected '2.7')
+OK  planck=75907110919971123336661901 (75907110.919971123337745667 FLOP) -> '75907110.919971' (expected '75907110.919971')
+
+=== 2. System.Account 80-byte LE decode ===
+fixture length: 80 bytes
+nonce=119948 consumers=0 providers=1 sufficients=0
+free=75907110919971123336661901 (hex 3ec9f4ba739bb8a2f14b8d) reserved=0 miscFrozen=0 feeFrozen=0
+free formatted: '75907110.919971'
+OK rpc fixture: nonce=119948 providers=1 free=0x00003ec9f4ba739bb8a2f14b8d -> 75907110.919971
+
+=== 3. SS58 encode (FLOP testnet format 42) ===
+storage key recomputed: 26aa394eea5630e07c48ae0c9558cef7b99d880ec681799c0cf30e8886371da91c8b50ff941008b0d046b07c7ab6237918098fdc62cf4e1b65ec830307180bad84e10561e853183f9d48c24c088da625
+storage key fixture   : 26aa394eea5630e07c48ae0c9558cef7b99d880ec681799c0cf30e8886371da91c8b50ff941008b0d046b07c7ab6237918098fdc62cf4e1b65ec830307180bad84e10561e853183f9d48c24c088da625
+OK storage key = twox128(System) ++ twox128(Account) ++ blake2_128(pub) ++ pub
+Alice pub  -> 5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY
+Faucet pub -> 5CcDr5BcVWGqdyk7EK3S43PPd4E1yTFHPMGjtjqvRLttgXtw
+OK SS58 vectors match the live-validated addresses
+
+=== 4. sr25519 derivation ===
+sp-core seed 1 -> 44a996beb1eef7bdcab976ab6d2ca26104834164ecf28fb375600576fcc6eb0f
+sp-core seed 2 -> 741c08a06f41c596608f6774259bd9043304adfa5d3eea62760bd9be97634d63
+OK sr25519+ristretto pipeline reproduces sp-core test vectors
+(for reference: zero mini secret -> def12e42f3e487e9b14095aa8d5cc16a33491f1b50dadcf8811d1480f3fa8627)
+substrate seed (PBKDF2-HMAC-SHA512, 2048 rounds, salt 'mnemonic'): 4ed8d4b17698ddeaa1f1559f152f87b5d472f725ca86d341bd0276f1b61197e2
+sr25519 public key: 66933bd1f37070ef87bd1198af3dacceb095237f803f3d32b173e6b425ed7972
+SS58 address (format 42): 5EPCUjPxiHAcNooYipQFWr9NmmXJKpNG5RhcntXwbtUySrgH
+
+=== 5. did:key vectors ===
+RFC8032 T1 pub -> did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw
+RFC8032 T2 pub -> did:key:z6MkiaMbhXHNA4eJVCCj8dbzKzTgYDKf6crKgHVHid1F1WCT
+OK base58btc cross-checked against the reference base58 package
+
+=== 6. ed25519 signature vectors (RFC 8032, openssl-verified) ===
+RFC8032 T1 sig (msg b""): e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b
+  base64: 5VZDAMNgrHKQhuLMgG6CioSHfx645dl02HPgZSJJAVVfuIIVkKM7rMYeOXAc+bRr0lv18FlbviRlUUFDjnoQCw==
+RFC8032 T2 sig (msg 0x72='r'): 92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00
+  base64: kqAJqfDUyrhyDoILX2QlQKKye1QWUD+Ps3YiI+vbadoIWsHkPhWZbkWPNhPQ8R2MOHsurrQwKu6wDSkWErsMAA==
+T2 vector byte-exactly reproduced by: openssl pkeyutl -sign -rawin (verified)
+
+=== 7. did test vectors for Rust unit tests ===
+did for T1 public key: did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw
+did for T2 public key: did:key:z6MkiaMbhXHNA4eJVCCj8dbzKzTgYDKf6crKgHVHid1F1WCT
+text component example: 'gm%20FLOP%20holders'
+
+ALL CHECKS PASSED

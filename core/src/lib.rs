@@ -31,6 +31,7 @@
 pub mod ai;
 pub mod did;
 pub mod faucet;
+pub mod http;
 pub mod jni;
 pub mod rpc;
 pub mod ss58;
@@ -77,5 +78,78 @@ pub fn planck_to_flop_string(planck: u128) -> String {
         } else {
             format!("{}.{}", whole, frac)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Table-driven planck formatting checks. Every expected value was
+    /// recomputed with python3 (decimal truncation to 6 dp, see scripts/).
+    #[test]
+    fn planck_to_flop_string_table() {
+        let cases: &[(u128, &str)] = &[
+            (0, "0"),
+            // Dust below the 6th decimal collapses onto the whole part.
+            (1, "0"),
+            (10u128.pow(18), "1"),
+            (15 * 10u128.pow(17), "1.5"),
+            // 1.5 FLOP + 0.123456789012345678 FLOP -> 1.623456789... truncated.
+            (15 * 10u128.pow(17) + 123_456_789_012_345_678, "1.623456"),
+            (123_456_789_012_345_678, "0.123456"),
+            (10u128.pow(17), "0.1"),
+            (5 * 10u128.pow(17), "0.5"),
+            (1_000_500_000_000_000_000, "1.0005"),
+            (1_234_567_890_000_000_000, "1.234567"),
+            (123_456_789_000_000_000_000, "123.456789"),
+            // 1 planck above a whole number still shows the whole part.
+            (10u128.pow(18) + 1, "1"),
+            (2_700_000_000_000_000_000, "2.7"),
+            // Live faucet balance fixture (block ~981k), python-verified.
+            (75_907_110_919_971_123_336_661_901, "75907110.919971"),
+        ];
+        for (planck, expected) in cases {
+            assert_eq!(&planck_to_flop_string(*planck), expected, "planck {planck}");
+        }
+    }
+
+    /// Both UA constants must name the same stable Chrome major and stay
+    /// non-empty — bump both together when a new stable ships.
+    #[test]
+    fn ua_constants_name_the_same_chrome_major() {
+        for ua in [UA_CHROME_ANDROID, UA_CHROME_DESKTOP] {
+            assert!(!ua.is_empty());
+            let chrome = ua
+                .split("Chrome/")
+                .nth(1)
+                .and_then(|rest| rest.split('.').next())
+                .expect("Chrome/<major> segment in UA");
+            assert!(!chrome.is_empty());
+            assert!(
+                chrome.chars().all(|c| c.is_ascii_digit()),
+                "Chrome major is numeric: {chrome}"
+            );
+        }
+        let android_major = UA_CHROME_ANDROID
+            .split("Chrome/")
+            .nth(1)
+            .and_then(|r| r.split('.').next())
+            .unwrap_or_default();
+        let desktop_major = UA_CHROME_DESKTOP
+            .split("Chrome/")
+            .nth(1)
+            .and_then(|r| r.split('.').next())
+            .unwrap_or_default();
+        assert_eq!(android_major, desktop_major, "UA majors must move together");
+    }
+
+    /// Chain constants the JNI layer bakes into `version` responses.
+    #[test]
+    fn chain_constants() {
+        assert_eq!(FLOP_DECIMALS, 18);
+        assert_eq!(FLOP_SS58_FORMAT, 42);
+        assert!(FLOP_RPC.starts_with("https://"));
+        assert!(FAUCET_URL.starts_with("https://"));
     }
 }

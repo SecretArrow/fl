@@ -40,6 +40,13 @@ pub struct FaucetClaim {
     pub message: String,
 }
 
+/// Seconds left on the faucet claim cooldown; 0 means a claim is allowed
+/// now (saturating: clock skew or a future timestamp never overflows).
+pub fn cooldown_remaining(cooldown_seconds: u64, last_claim_epoch: u64, now_epoch: u64) -> u64 {
+    let last_end = last_claim_epoch.saturating_add(cooldown_seconds);
+    last_end.saturating_sub(now_epoch)
+}
+
 /// GET /limits, summarized (whole-FLOP strings).
 pub fn faucet_status() -> Result<FaucetStatus, String> {
     let text = crate::http::get_text(&format!("{}/limits", crate::FAUCET_URL))?;
@@ -263,5 +270,20 @@ mod tests {
         assert!(c.requires_web);
         assert_eq!(c.url, crate::FAUCET_URL);
         assert!(c.message.contains("captcha"));
+    }
+
+    #[test]
+    fn cooldown_math_is_saturating() {
+        // python3-verified: remaining = max(0, last_claim + cooldown - now).
+        assert_eq!(cooldown_remaining(86400, 1765080000, 1765080000), 86400);
+        assert_eq!(cooldown_remaining(86400, 1765080000, 1765083600), 82800);
+        assert_eq!(cooldown_remaining(86400, 1765080000, 1765166400), 0);
+        assert_eq!(cooldown_remaining(86400, 1765080000, 1765166401), 0);
+        assert_eq!(cooldown_remaining(0, 1765080000, 1765080000), 0);
+        // A claim timestamped in the future (clock skew) never overflows.
+        assert_eq!(cooldown_remaining(60, 1765080100, 1765080000), 160);
+        // The live /limits fixture reports a 24h agent cooldown.
+        let s = parse_limits(LIMITS_FIXTURE).expect("fixture parses");
+        assert_eq!(s.cooldown_seconds, 86400);
     }
 }

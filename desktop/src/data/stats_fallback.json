@@ -1,7 +1,0 @@
-{
-  "bundledAt": "2026-12-07",
-  "note": "Bundled fallback used when the device is offline (Dec 2026 snapshot).",
-  "headBlock": 980903,
-  "readyMiners": 204,
-  "wallets": 2100000
-}

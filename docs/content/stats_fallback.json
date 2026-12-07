@@ -1,0 +1,7 @@
+{
+  "bundledAt": "2026-12-07",
+  "note": "Snapshot fallback yang dibundel di dalam aplikasi; dipakai saat perangkat offline (data testnet per Desember 2026). Ketuk ikon segarkan di tab Stats untuk mencoba memuat data terbaru langsung dari jaringan.",
+  "headBlock": 980903,
+  "readyMiners": 204,
+  "wallets": 2100000
+}

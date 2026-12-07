@@ -310,6 +310,31 @@ mod tests {
     }
 
     #[test]
+    fn chat_body_carries_system_context_first() {
+        // The app sends the FL Assistant system prompt (built from the
+        // bundled guide/tasks/account context) as the first message; the
+        // outbound body must preserve it, the conversation and the tuning.
+        let config: AiProviderConfig = serde_json::from_str(KOTLIN_CONFIG_JSON).expect("config");
+        let messages: Vec<AiMessage> = serde_json::from_str(
+            r#"[{"role":"System","content":"You are the FL airdrop assistant for the FLOP Testnet."},
+                {"role":"User","content":"faucet cooldown?"}]"#,
+        )
+        .expect("messages");
+        let body = build_chat_body(&config, &messages);
+        assert_eq!(body["messages"].as_array().map(Vec::len), Some(2));
+        assert_eq!(body["messages"][0]["role"], "system");
+        assert!(body["messages"][0]["content"]
+            .as_str()
+            .unwrap_or("")
+            .contains("FLOP Testnet"));
+        assert_eq!(body["messages"][1]["role"], "user");
+        assert_eq!(body["messages"][1]["content"], "faucet cooldown?");
+        assert_eq!(body["model"], "qwen/qwen3-14b");
+        assert_eq!(body["temperature"], 0.4);
+        assert_eq!(body["max_tokens"], 1024);
+    }
+
+    #[test]
     fn resolves_provider_presets() {
         let mut config: AiProviderConfig =
             serde_json::from_str(KOTLIN_CONFIG_JSON).expect("config");

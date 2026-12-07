@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 
 /// Chain balance of one System.Account entry. Serialized camelCase to match
 /// the Kotlin `BalancePayload` wire contract exactly.
-#[derive(Debug, Clone, serde::Serialize)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountInfo {
     pub address: String,
@@ -189,10 +189,12 @@ mod tests {
         0cf30e8886371da91c8b50ff941008b0d046b07c7ab6237918098fdc62cf4e1b65ec830307180bad84e\
         10561e853183f9d48c24c088da625";
 
-    /// Live System.Account value for the faucet signer (80 bytes, ~block 981k).
+    /// Live System.Account value for the faucet signer (80 bytes, ~block 981k):
+    /// nonce=119948, providers=1, free=0x00003ec9f4ba739bb8a2f14b8d planck,
+    /// reserved/miscFrozen/feeFrozen=0 (fixed-width little-endian, no compact).
     const STORAGE_VALUE_FIXTURE: &str = "8cd401000000000001000000000000008d4bf1a2b89b73ba\
-        f4c93e00000000000000000000000000000000000000000000000000000000000000000000000000000\
-        000000000000000000000000000000000000000000000000000000000080";
+        f4c93e00000000000000000000000000000000000000000000000000000000000000000000000000\
+        00000000000000000000000000000000";
 
     #[test]
     fn twox128_matches_known_substrate_prefixes() {
@@ -240,5 +242,32 @@ mod tests {
     fn rejects_short_storage_values() {
         assert!(decode_account_value(&[0u8; 79]).is_err());
         assert!(decode_account_value(&[]).is_err());
+    }
+
+    #[test]
+    fn account_info_envelope_matches_kotlin_balance_payload() {
+        // Field names are the wire contract with FlCoreBridge.kt
+        // (BalancePayload); the JNI layer wraps this object in "ok": true.
+        let info = AccountInfo {
+            address: "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY".to_string(),
+            free_flop: "75907110.919971".to_string(),
+            reserved_flop: "0".to_string(),
+            free_planck: "75907110919971123336661901".to_string(),
+            nonce: 119948,
+        };
+        let v = serde_json::to_value(&info).expect("serialize");
+        assert_eq!(v["address"], json!("5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY"));
+        assert_eq!(v["freeFlop"], json!("75907110.919971"));
+        assert_eq!(v["reservedFlop"], json!("0"));
+        assert_eq!(v["freePlanck"], json!("75907110919971123336661901"));
+        assert_eq!(v["nonce"], json!(119948));
+        assert_eq!(v.as_object().map(|m| m.len()), Some(5));
+        // Roundtrip: the exact Kotlin wire JSON deserializes back.
+        let wire = r#"{"address":"5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+            "freeFlop":"1.5","reservedFlop":"0","freePlanck":"1500000000000000000","nonce":3}"#;
+        let back: AccountInfo = serde_json::from_str(wire).expect("deserialize");
+        assert_eq!(back.free_flop, "1.5");
+        assert_eq!(back.free_planck, "1500000000000000000");
+        assert_eq!(back.nonce, 3);
     }
 }
