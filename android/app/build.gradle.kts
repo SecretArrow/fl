@@ -1,4 +1,4 @@
-import com.android.build.OutputFile
+import com.android.build.api.variant.FilterConfiguration.FilterType
 
 plugins {
     alias(libs.plugins.android.application)
@@ -36,7 +36,7 @@ android {
     androidComponents {
         onVariants { variant ->
             variant.outputs.forEach { output ->
-                val abi = output.filters.firstOrNull { it.filterType == OutputFile.ABI }?.identifier
+                val abi = output.filters.firstOrNull { it.filterType == FilterType.ABI }?.identifier
                 if (abi != null) {
                     val offset =
                         when (abi) {
