@@ -53,9 +53,12 @@ jobs:
             -d android/signing/unpacked
           test -f android/signing/unpacked/fl-sign.jks
 
+      - name: Resolve version name (strip the v prefix)
+        run: echo "VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
       - name: Build signed per-ABI release APKs
         env:
-          FL_VERSION_NAME: ${{ github.ref_name }}
+          FL_VERSION_NAME: ${{ env.VERSION_NAME }}
           FL_VERSION_CODE: ${{ github.run_number }}
           FL_STORE_FILE: ${{ github.workspace }}/android/signing/unpacked/fl-sign.jks
           FL_STORE_PASSWORD: ${{ secrets.FL_STORE_PASSWORD }}
